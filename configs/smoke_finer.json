@@ -1,0 +1,16 @@
+{
+  "stage": "pilot",
+  "dataset": "finer",
+  "seed": 42,
+  "train_limit": 8,
+  "val_limit": 8,
+  "ace_epochs": 1,
+  "mce_iterations": 2,
+  "patience": 2,
+  "context_bytes": 24000,
+  "with_training_ground_truth": true,
+  "max_learning_calls": 40,
+  "method": "baseline",
+  "eval_workers": 4,
+  "max_run_seconds": 1800
+}

@@ -1,0 +1,19 @@
+{
+  "stage": "pilot",
+  "dataset": "appworld",
+  "seed": 42,
+  "train_scenarios": 1,
+  "val_scenarios": 1,
+  "ace_epochs": 1,
+  "mce_iterations": 2,
+  "patience": 2,
+  "context_bytes": 24000,
+  "with_training_ground_truth": true,
+  "max_learning_calls": 30,
+  "max_steps": 40,
+  "environment_seed": 123,
+  "environment_timeout_seconds": 100,
+  "prompt_variant": "matched",
+  "method": "baseline",
+  "max_run_seconds": 5400
+}

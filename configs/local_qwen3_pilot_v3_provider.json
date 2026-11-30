@@ -1,0 +1,19 @@
+{
+  "backend": "local_openai",
+  "base_url": "http://127.0.0.1:8765/v1",
+  "model": "Qwen3-14B-local",
+  "model_path": "/home/linjiasu/work/models/Qwen3-14B",
+  "model_revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+  "ledger_file": "/home/linjiasu/Generative Artificial Intelligence/rsi-context-project/runs/local_qwen3_pilot_v3/usage.sqlite3",
+  "context_limit_tokens": 32768,
+  "max_output_tokens": 4096,
+  "max_requests": 1400,
+  "timeout_seconds": 240,
+  "connect_timeout_seconds": 5,
+  "cache_namespace": "qwen3-bf16-transformers-sdpa-greedy-local-pilot-v3",
+  "enable_thinking": false,
+  "temperature": 0,
+  "top_p": 1,
+  "seed": 42,
+  "answer_parser": "qwen_final_suffix_v1"
+}

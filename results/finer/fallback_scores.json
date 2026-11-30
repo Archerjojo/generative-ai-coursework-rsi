@@ -1,0 +1,25 @@
+{
+  "scores": [
+    {
+      "id": "14",
+      "score": 0.0,
+      "raw_output_sha256": "a383d990edea7eae6301a7599da5e4bfc61c44b97b6e135749717b3bfee24221",
+      "input_artifact_digest": "daa02ed5834a003c2476e0bd42335a9162da97c6b985cd8ac61f89d513efa290",
+      "reference_file_sha256": "e4685e8017af80384749caa21854078adf6da0451b22af101b862be19bf33ddc",
+      "scorer": "unchanged rsi.finer.score_prediction",
+      "label_disclosed": false
+    },
+    {
+      "id": "27",
+      "score": 0.0,
+      "raw_output_sha256": "74139e4f97f9bc1918992d93265f2004e44e3647b0d925d5102f57e46187eb7e",
+      "input_artifact_digest": "daa02ed5834a003c2476e0bd42335a9162da97c6b985cd8ac61f89d513efa290",
+      "reference_file_sha256": "e4685e8017af80384749caa21854078adf6da0451b22af101b862be19bf33ddc",
+      "scorer": "unchanged rsi.finer.score_prediction",
+      "label_disclosed": false
+    }
+  ],
+  "new_model_calls": 0,
+  "prompt_and_output_chosen_before_reference_scoring": true,
+  "reference_labels_printed": false
+}

@@ -1,0 +1,14 @@
+{
+  "repository": "https://github.com/ace-agent/ace-appworld",
+  "commit": "9f3e92155345a9159f3a8b25abc334eeca05b545",
+  "verbatim_assets": {
+    "appworld_react_reflector_with_gt_prompt.txt": {
+      "source": "/home/linjiasu/Generative Artificial Intelligence/rsi-context-project-40k-v1/vendor/ace-appworld/experiments/prompts/appworld_react_reflector_with_gt_prompt.txt",
+      "sha256": "2673330c147fcccd8f2757a8105078ab487ac5a3ae350831069cb05fbed0427f"
+    },
+    "appworld_react_curator_prompt.txt": {
+      "source": "/home/linjiasu/Generative Artificial Intelligence/rsi-context-project-40k-v1/vendor/ace-appworld/experiments/prompts/appworld_react_curator_prompt.txt",
+      "sha256": "27b7d9dd2dcfe85646bf19ea7be387760874b70c0f9f27b1bed38d8f3e11e2bc"
+    }
+  }
+}

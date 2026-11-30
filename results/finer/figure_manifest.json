@@ -1,0 +1,72 @@
+{
+  "schema": "supplementary-score-figure-manifest-v1",
+  "status": "visual_review_passed",
+  "statistics_sha256": "7af5589e6f791ec7aaafb321aaeebe22340f4d7c0bf77114684de05e7ece3210",
+  "renderer_sha256": "3fa9f83c7f27f8062aab0c225dca712546b9769629d1c05c5aa75231c7f88cf6",
+  "font_sha256": "2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b",
+  "figures": [
+    {
+      "name": "finer_scores",
+      "caption": "去反思66%为含两条测试后补救的补充成绩；原记录仍缺两题。",
+      "statistics_source": "score_rows: finer supplemental_score",
+      "files": [
+        {
+          "path": "reports/recovery_score_analysis_20261125/figures/finer_scores.png",
+          "sha256": "ff7512f209d75026b0791a41f2fed6f3382ee0ef5f3e3f830f74a48bcae59c05"
+        },
+        {
+          "path": "reports/recovery_score_analysis_20261125/figures/finer_scores.svg",
+          "sha256": "72fa5b761b2564d5d5486fe8b0845a71f3c97afad7904d2177dce7442d699e7c"
+        },
+        {
+          "path": "reports/recovery_score_analysis_20261125/figures/finer_scores.pdf",
+          "sha256": "f2403f91c93cba2edb201586f7c130cc4f7d55b42d0f0edca29a9a15b3727cc1"
+        }
+      ]
+    },
+    {
+      "name": "finer_paired_differences",
+      "caption": "方法间多数消融差异的区间包含0；固定skill与MCE逐题得分一致。",
+      "statistics_source": "paired_comparisons: finer",
+      "files": [
+        {
+          "path": "reports/recovery_score_analysis_20261125/figures/finer_paired_differences.png",
+          "sha256": "c669d5e9142a96cc6ed14c343cf55c2ee553d4264455292ab15db3c11f8683e2"
+        },
+        {
+          "path": "reports/recovery_score_analysis_20261125/figures/finer_paired_differences.svg",
+          "sha256": "dadfc46ff505ab0e101792350e17a2108e6bc50787ab6af7c9ebe80d2234545e"
+        },
+        {
+          "path": "reports/recovery_score_analysis_20261125/figures/finer_paired_differences.pdf",
+          "sha256": "e9c7e61f95a99cc685d5b3e09a8c1cc0cb20f6b9786897183c83556afcd7ada5"
+        }
+      ]
+    },
+    {
+      "name": "appworld_scores",
+      "caption": "普通TGC=2/9、SGC=0/3；挑战TGC=3/9、SGC=1/3，四种方法相同。",
+      "statistics_source": "score_rows: appworld supplemental_metrics",
+      "files": [
+        {
+          "path": "reports/recovery_score_analysis_20261125/figures/appworld_scores.png",
+          "sha256": "05346208ebb2126f08183aa2818ec3d5da4e7881118d3a4d0bd3e97a6dfe9892"
+        },
+        {
+          "path": "reports/recovery_score_analysis_20261125/figures/appworld_scores.svg",
+          "sha256": "39549b9925589915ddc1d27cf482191abe2420434f22bf0d1dfdc2fbf5bab1f8"
+        },
+        {
+          "path": "reports/recovery_score_analysis_20261125/figures/appworld_scores.pdf",
+          "sha256": "26161fece7e6e4207f14768149cd723fdcc1f2eb5eb1734547f1fa51d179c4f8"
+        }
+      ]
+    }
+  ],
+  "original_formal_study_completed": false,
+  "visual_review_path": "reports/recovery_score_analysis_20261125/figure_review.json",
+  "visual_review_sha256": "10bd462a7e7240e2c6fbf0fd0d185d1b5856e4b40537cceb66417e10fb4c1cb3",
+  "report_sha256": "814b962a0ccdf7fd97e5dfaa501d5fa78bb84c70bbb157efe1767ea275f9c402",
+  "font_source_sha256": "fbb0462c0091452b4c3f7a8978dabf80750a6a0c2023f3447e45b3474938636f",
+  "font_license_sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
+}

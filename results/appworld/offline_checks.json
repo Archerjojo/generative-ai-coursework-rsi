@@ -1,0 +1,17 @@
+{
+  "status": "OFFLINE_VALIDATED",
+  "checked_utc": "2026-11-27T15:43:00.151120+00:00",
+  "model_calls": 0,
+  "backup_members": 163,
+  "project_sources": 163,
+  "train_tasks": 12,
+  "val_tasks": 30,
+  "test_normal_tasks": 75,
+  "test_challenge_tasks": 75,
+  "mce_40k_budget_check": {
+    "train_count": 12,
+    "compact_views_bytes": 89065,
+    "worst_case_prompt_tokens_with_12kb_context": 30466,
+    "headroom_tokens": 6398
+  }
+}

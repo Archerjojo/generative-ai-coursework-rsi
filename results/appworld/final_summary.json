@@ -1,0 +1,452 @@
+{
+  "generated_utc": "2026-11-27T22:27:18.947556+00:00",
+  "experiment_id": "appworld_formal_retrain_20261127",
+  "stage1_dev_30": {
+    "baseline": {
+      "val_tgc_percent": 33.3,
+      "best_epoch": null,
+      "best_iteration": null,
+      "bullets": null,
+      "rendered_bytes": null,
+      "files": null,
+      "actual_generations": 525,
+      "total_tokens": 4148031
+    },
+    "ace": {
+      "val_tgc_percent": 50.0,
+      "best_epoch": 1,
+      "best_iteration": null,
+      "bullets": 18,
+      "rendered_bytes": 5605,
+      "files": null,
+      "actual_generations": 1330,
+      "total_tokens": 11300061
+    },
+    "mce": {
+      "val_tgc_percent": 50.0,
+      "best_epoch": null,
+      "best_iteration": 1,
+      "bullets": null,
+      "rendered_bytes": null,
+      "files": [
+        "rules.md"
+      ],
+      "actual_generations": 2237,
+      "total_tokens": 19048047
+    }
+  },
+  "stage2_test": {
+    "baseline": {
+      "test_normal": {
+        "tasks": 75,
+        "successes": 21,
+        "TGC_percent": 28.0,
+        "SGC_percent": 12.0,
+        "total_steps": 1871,
+        "actual_generations": 1867,
+        "total_tokens": 17359976
+      },
+      "test_challenge": {
+        "tasks": 75,
+        "successes": 8,
+        "TGC_percent": 10.7,
+        "SGC_percent": 4.0,
+        "total_steps": 2096,
+        "actual_generations": 2092,
+        "total_tokens": 19781752
+      }
+    },
+    "ace": {
+      "test_normal": {
+        "tasks": 75,
+        "successes": 21,
+        "TGC_percent": 28.0,
+        "SGC_percent": 20.0,
+        "total_steps": 1713,
+        "actual_generations": 1713,
+        "total_tokens": 16488763
+      },
+      "test_challenge": {
+        "tasks": 75,
+        "successes": 11,
+        "TGC_percent": 14.7,
+        "SGC_percent": 8.0,
+        "total_steps": 2037,
+        "actual_generations": 2028,
+        "total_tokens": 21326249
+      }
+    },
+    "mce": {
+      "test_normal": {
+        "tasks": 75,
+        "successes": 23,
+        "TGC_percent": 30.7,
+        "SGC_percent": 12.0,
+        "total_steps": 1703,
+        "actual_generations": 1703,
+        "total_tokens": 17085368
+      },
+      "test_challenge": {
+        "tasks": 75,
+        "successes": 6,
+        "TGC_percent": 8.0,
+        "SGC_percent": 0.0,
+        "total_steps": 2092,
+        "actual_generations": 2092,
+        "total_tokens": 21990946
+      }
+    }
+  },
+  "stage2_combined_150": {
+    "baseline": {
+      "tasks": 150,
+      "successes": 29,
+      "TGC_percent": 19.333333333333332,
+      "scenarios": 50,
+      "successful_scenarios": 4,
+      "SGC_percent": 8.0
+    },
+    "ace": {
+      "tasks": 150,
+      "successes": 32,
+      "TGC_percent": 21.333333333333336,
+      "scenarios": 50,
+      "successful_scenarios": 7,
+      "SGC_percent": 14.000000000000002
+    },
+    "mce": {
+      "tasks": 150,
+      "successes": 29,
+      "TGC_percent": 19.333333333333332,
+      "scenarios": 50,
+      "successful_scenarios": 3,
+      "SGC_percent": 6.0
+    }
+  },
+  "paired_comparisons": {
+    "test_normal": {
+      "ace_minus_baseline": {
+        "improved": 5,
+        "regressed": 5,
+        "net_tasks": 0,
+        "tgc_diff_pp": 1.1368683772161603e-15,
+        "tgc_95ci_pp": [
+          -9.333333333333332,
+          9.333333333333336
+        ],
+        "sgc_diff_pp": 8.0,
+        "sgc_95ci_pp": [
+          -8.0,
+          24.0
+        ],
+        "improved_task_ids": [
+          "552869a_2",
+          "f3f60f0_2",
+          "634f342_1",
+          "9ef798c_1",
+          "9ef798c_3"
+        ],
+        "regressed_task_ids": [
+          "f861c32_3",
+          "024c982_3",
+          "afc4005_1",
+          "afc4005_2",
+          "ff58e36_3"
+        ]
+      },
+      "mce_minus_baseline": {
+        "improved": 11,
+        "regressed": 9,
+        "net_tasks": 2,
+        "tgc_diff_pp": 2.666666666666666,
+        "tgc_95ci_pp": [
+          -10.666666666666664,
+          14.666666666666668
+        ],
+        "sgc_diff_pp": 0.0,
+        "sgc_95ci_pp": [
+          -12.0,
+          12.0
+        ],
+        "improved_task_ids": [
+          "3d9a636_1",
+          "3d9a636_2",
+          "31dc501_1",
+          "31dc501_3",
+          "8ce6779_1",
+          "024c982_1",
+          "d194965_3",
+          "a30375d_2",
+          "f3f60f0_2",
+          "9ef798c_1",
+          "9ef798c_3"
+        ],
+        "regressed_task_ids": [
+          "552869a_1",
+          "552869a_3",
+          "f861c32_3",
+          "024c982_3",
+          "afc4005_2",
+          "afc4005_3",
+          "ff58e36_3",
+          "634f342_2",
+          "9ef798c_2"
+        ]
+      },
+      "mce_minus_ace": {
+        "improved": 9,
+        "regressed": 7,
+        "net_tasks": 2,
+        "tgc_diff_pp": 2.6666666666666647,
+        "tgc_95ci_pp": [
+          -10.666666666666671,
+          15.999999999999991
+        ],
+        "sgc_diff_pp": -8.0,
+        "sgc_95ci_pp": [
+          -20.0,
+          0.0
+        ],
+        "improved_task_ids": [
+          "3d9a636_1",
+          "3d9a636_2",
+          "31dc501_1",
+          "31dc501_3",
+          "8ce6779_1",
+          "024c982_1",
+          "d194965_3",
+          "a30375d_2",
+          "afc4005_1"
+        ],
+        "regressed_task_ids": [
+          "552869a_1",
+          "552869a_2",
+          "552869a_3",
+          "afc4005_3",
+          "634f342_1",
+          "634f342_2",
+          "9ef798c_2"
+        ]
+      }
+    },
+    "test_challenge": {
+      "ace_minus_baseline": {
+        "improved": 6,
+        "regressed": 3,
+        "net_tasks": 3,
+        "tgc_diff_pp": 3.9999999999999996,
+        "tgc_95ci_pp": [
+          -2.666666666666666,
+          13.333333333333332
+        ],
+        "sgc_diff_pp": 4.0,
+        "sgc_95ci_pp": [
+          0.0,
+          12.0
+        ],
+        "improved_task_ids": [
+          "7574325_3",
+          "2e9b91e_1",
+          "2e9b91e_2",
+          "2e9b91e_3",
+          "9126bf0_1",
+          "432dc7a_3"
+        ],
+        "regressed_task_ids": [
+          "7574325_1",
+          "a3ba388_1",
+          "9126bf0_3"
+        ]
+      },
+      "mce_minus_baseline": {
+        "improved": 2,
+        "regressed": 4,
+        "net_tasks": -2,
+        "tgc_diff_pp": -2.666666666666667,
+        "tgc_95ci_pp": [
+          -8.0,
+          2.6666666666666656
+        ],
+        "sgc_diff_pp": -4.0,
+        "sgc_95ci_pp": [
+          -12.0,
+          0.0
+        ],
+        "improved_task_ids": [
+          "a3ba388_3",
+          "432dc7a_3"
+        ],
+        "regressed_task_ids": [
+          "9aae7da_1",
+          "9bf2c8a_3",
+          "7574325_1",
+          "a3ba388_1"
+        ]
+      },
+      "mce_minus_ace": {
+        "improved": 2,
+        "regressed": 7,
+        "net_tasks": -5,
+        "tgc_diff_pp": -6.666666666666668,
+        "tgc_95ci_pp": [
+          -17.33333333333333,
+          1.333333333333333
+        ],
+        "sgc_diff_pp": -8.0,
+        "sgc_95ci_pp": [
+          -20.0,
+          0.0
+        ],
+        "improved_task_ids": [
+          "a3ba388_3",
+          "9126bf0_3"
+        ],
+        "regressed_task_ids": [
+          "9aae7da_1",
+          "9bf2c8a_3",
+          "7574325_3",
+          "2e9b91e_1",
+          "2e9b91e_2",
+          "2e9b91e_3",
+          "9126bf0_1"
+        ]
+      }
+    },
+    "combined_150": {
+      "ace_minus_baseline": {
+        "improved": 11,
+        "regressed": 8,
+        "net_tasks": 3,
+        "tgc_diff_pp": 2.000000000000001,
+        "tgc_95ci_pp": [
+          -4.0,
+          8.666666666666668
+        ],
+        "sgc_diff_pp": 6.0,
+        "sgc_95ci_pp": [
+          -2.0,
+          14.0
+        ],
+        "improved_task_ids": [
+          "552869a_2",
+          "f3f60f0_2",
+          "634f342_1",
+          "9ef798c_1",
+          "9ef798c_3",
+          "7574325_3",
+          "2e9b91e_1",
+          "2e9b91e_2",
+          "2e9b91e_3",
+          "9126bf0_1",
+          "432dc7a_3"
+        ],
+        "regressed_task_ids": [
+          "f861c32_3",
+          "024c982_3",
+          "afc4005_1",
+          "afc4005_2",
+          "ff58e36_3",
+          "7574325_1",
+          "a3ba388_1",
+          "9126bf0_3"
+        ]
+      },
+      "mce_minus_baseline": {
+        "improved": 13,
+        "regressed": 13,
+        "net_tasks": 0,
+        "tgc_diff_pp": -5.684341886080802e-16,
+        "tgc_95ci_pp": [
+          -6.666666666666668,
+          6.666666666666668
+        ],
+        "sgc_diff_pp": -2.0,
+        "sgc_95ci_pp": [
+          -10.0,
+          4.0
+        ],
+        "improved_task_ids": [
+          "3d9a636_1",
+          "3d9a636_2",
+          "31dc501_1",
+          "31dc501_3",
+          "8ce6779_1",
+          "024c982_1",
+          "d194965_3",
+          "a30375d_2",
+          "f3f60f0_2",
+          "9ef798c_1",
+          "9ef798c_3",
+          "a3ba388_3",
+          "432dc7a_3"
+        ],
+        "regressed_task_ids": [
+          "552869a_1",
+          "552869a_3",
+          "f861c32_3",
+          "024c982_3",
+          "afc4005_2",
+          "afc4005_3",
+          "ff58e36_3",
+          "634f342_2",
+          "9ef798c_2",
+          "9aae7da_1",
+          "9bf2c8a_3",
+          "7574325_1",
+          "a3ba388_1"
+        ]
+      },
+      "mce_minus_ace": {
+        "improved": 11,
+        "regressed": 14,
+        "net_tasks": -3,
+        "tgc_diff_pp": -2.000000000000001,
+        "tgc_95ci_pp": [
+          -10.666666666666664,
+          5.999999999999997
+        ],
+        "sgc_diff_pp": -8.0,
+        "sgc_95ci_pp": [
+          -16.0,
+          -2.0
+        ],
+        "improved_task_ids": [
+          "3d9a636_1",
+          "3d9a636_2",
+          "31dc501_1",
+          "31dc501_3",
+          "8ce6779_1",
+          "024c982_1",
+          "d194965_3",
+          "a30375d_2",
+          "afc4005_1",
+          "a3ba388_3",
+          "9126bf0_3"
+        ],
+        "regressed_task_ids": [
+          "552869a_1",
+          "552869a_2",
+          "552869a_3",
+          "afc4005_3",
+          "634f342_1",
+          "634f342_2",
+          "9ef798c_2",
+          "9aae7da_1",
+          "9bf2c8a_3",
+          "7574325_3",
+          "2e9b91e_1",
+          "2e9b91e_2",
+          "2e9b91e_3",
+          "9126bf0_1"
+        ]
+      }
+    }
+  },
+  "total_actual_generations": 15587,
+  "total_tokens": 148529193,
+  "historical_overlap": {
+    "test_normal_overlap_count": 9,
+    "test_challenge_overlap_count": 9,
+    "note": "Selected 25+25 scenarios via seed=20261123 include the 3+3=18 historical tasks as prefix; also forms an exact prefix of full 56+139 official test splits for zero-waste future expansion."
+  }
+}

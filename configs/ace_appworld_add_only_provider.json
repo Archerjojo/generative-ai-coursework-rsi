@@ -1,0 +1,21 @@
+{
+  "base_url": "http://127.0.0.1:8766/v1",
+  "model": "Qwen3-14B-local",
+  "model_path": "/home/linjiasu/work/models/Qwen3-14B",
+  "model_revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+  "ledger_file": "/home/linjiasu/Generative Artificial Intelligence/rsi-context-project-40k-v1/reports/ace_conversation_revision_20261126_145404/project/runs/ace_appworld_conversation/local_usage.sqlite3",
+  "backend": "local_openai",
+  "context_limit_tokens": 40960,
+  "max_output_tokens": 4096,
+  "max_requests": 11588,
+  "timeout_seconds": 240,
+  "connect_timeout_seconds": 5,
+  "cache_namespace": "appworld-upstream-conversation-add-only-v2:ace_conversation_revision_20261126_145404",
+  "enable_thinking": false,
+  "temperature": 0,
+  "top_p": 1,
+  "seed": 42,
+  "max_response_bytes": 131072,
+  "answer_parser": "strict_nonthinking_v1",
+  "generation_protocol": "suppress_think_tokens_v1"
+}

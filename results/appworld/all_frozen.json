@@ -1,0 +1,11 @@
+{
+  "experiment_id": "appworld_formal_retrain_20261127",
+  "plan_sha256": "1099ee230d57dbde203bb3301609814bb663f570cb38ccb21c0a7744c087a3b1",
+  "all_selections_complete": true,
+  "frozen_utc": "2026-11-27T09:58:33.980302+00:00",
+  "frozen_digests": {
+    "baseline": "f57394dc65abfa37efd8e1a761956234f9c048a2bb9f1a1490d87a9e68a35539",
+    "ace": "24447771d7bd4f4565176c9c440e8dfb79bb6de9143dfc2fc24e95e1068e0ac7",
+    "mce": "50964825b70c11ccfb411dec00b4aba7fd23d4a44e2226a06445c1dda48372fb"
+  }
+}

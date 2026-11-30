@@ -1,0 +1,41 @@
+# Python environments & caches
+.venv/
+.venv-appworld/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Secrets & local credentials
+.env
+.env.*
+*.key
+*.pem
+
+# Large datasets, model weights, and upstream vendor checkouts
+.appworld/
+data/
+vendor/
+models/
+
+# Heavy experiment runtime outputs, SQLite caches, and raw logs
+runs/
+servers/
+logs/
+*.sqlite3
+*.sqlite3-journal
+generations.jsonl
+*.tar.gz
+*.zip
+
+# LaTeX build artifacts
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.bbl
+paper/*.blg
+
+# OS / Editor files
+.DS_Store
+Thumbs.db

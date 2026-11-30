@@ -1,0 +1,1287 @@
+{
+  "schema": "post-test-supplementary-score-analysis-v1",
+  "status": "offline_scores_and_comparisons_verified",
+  "analysis_protocol_digest": "2863edc9c3b43760c47608663e22d25584abde65048eab8bc0c71c707a2d5555",
+  "generated_utc": "2026-11-25T13:49:45.073317+00:00",
+  "formal_study_completed": false,
+  "original_registry_digest": "738585fdeba06f67af80bbcda65be70b9a764f09476f737a24ee0f058018e248",
+  "original_verification": {
+    "valid": true,
+    "registry_digest": "738585fdeba06f67af80bbcda65be70b9a764f09476f737a24ee0f058018e248",
+    "completed": false
+  },
+  "collection_verification": {
+    "collection_verified": true,
+    "formal_study_completed": false,
+    "original_study_unchanged": true,
+    "anomalies_resolved": false,
+    "evaluations_traversed": 14,
+    "evaluations_total": 14,
+    "existing_evaluations_referenced": 3,
+    "usable_items": 670,
+    "quarantined_items": 2,
+    "items_total": 672,
+    "active": []
+  },
+  "fallback_verification": {
+    "protocol_digest": "c0fee4f3a37c9dc31be8a4641fbe780a37f912c1b5456b58c2fdd372eb742fc5",
+    "additional_model_calls": 2,
+    "additional_usage": {
+      "prompt_tokens": 8606,
+      "completion_tokens": 135,
+      "total_tokens": 8741
+    },
+    "additional_generation_seconds": 5.762782874982804,
+    "fallback_usable_items": 2,
+    "fallback_unusable_items": 0,
+    "original_usable_items_reused_without_generation": 670,
+    "supplementary_output_usable_items": 672,
+    "total_original_items": 672,
+    "formal_study_completed": false,
+    "original_scores_modified": false,
+    "classification_accuracy_evaluated": false,
+    "independent_test": false,
+    "original_formal_files_unchanged": true,
+    "original_recovery_files_unchanged": true,
+    "verification_passed": true
+  },
+  "score_rows": [
+    {
+      "dataset": "finer",
+      "method": "baseline",
+      "split": "test",
+      "count": 100,
+      "original_usable_count": 100,
+      "original_failure_count": 0,
+      "original_score": 0.34,
+      "original_metrics": null,
+      "original_missing_score_bounds": {
+        "known_score_sum": 34.0,
+        "missing_count": 0,
+        "possible_mean_low": 0.34,
+        "possible_mean_high": 0.34,
+        "definition": "Logical range with missing scores in [0,1]; not imputation or a new original metric."
+      },
+      "supplemental_score": 0.34,
+      "supplemental_metrics": null,
+      "official_saved_metrics": null,
+      "fallback_count": 0,
+      "fully_correct_or_successful": 34,
+      "fractional_score_count": 0,
+      "validation_selection_score": 0.55,
+      "selected_artifact_digest": "e35b48e84654ad51a5b1ee607e3f203550707c71e3d5017aa212ff3aa1fc578b",
+      "evaluation_source": {
+        "path": "runs/local_qwen3_formal_40k_v1/finer_baseline/evaluation_test.json",
+        "sha256": "c5af856cfb4967be3fc89fbaaad1a1afa37e88113256403ffcffa6104d30dacc"
+      }
+    },
+    {
+      "dataset": "finer",
+      "method": "ace",
+      "split": "test",
+      "count": 100,
+      "original_usable_count": 100,
+      "original_failure_count": 0,
+      "original_score": 0.6,
+      "original_metrics": null,
+      "original_missing_score_bounds": {
+        "known_score_sum": 60.0,
+        "missing_count": 0,
+        "possible_mean_low": 0.6,
+        "possible_mean_high": 0.6,
+        "definition": "Logical range with missing scores in [0,1]; not imputation or a new original metric."
+      },
+      "supplemental_score": 0.6,
+      "supplemental_metrics": null,
+      "official_saved_metrics": null,
+      "fallback_count": 0,
+      "fully_correct_or_successful": 60,
+      "fractional_score_count": 0,
+      "validation_selection_score": 0.8,
+      "selected_artifact_digest": "38a508454d3f0378c29340dc8fd6bc887fa6e38a57ab46cc236755208c0c2b3e",
+      "evaluation_source": {
+        "path": "runs/local_qwen3_formal_40k_v1/finer_ace/evaluation_test.json",
+        "sha256": "2722462246535d364e6aa821c498f5c39a3fcbf057095468cc60dd459df1fae2"
+      }
+    },
+    {
+      "dataset": "finer",
+      "method": "mce",
+      "split": "test",
+      "count": 100,
+      "original_usable_count": 100,
+      "original_failure_count": 0,
+      "original_score": 0.58,
+      "original_metrics": null,
+      "original_missing_score_bounds": {
+        "known_score_sum": 58.0,
+        "missing_count": 0,
+        "possible_mean_low": 0.58,
+        "possible_mean_high": 0.58,
+        "definition": "Logical range with missing scores in [0,1]; not imputation or a new original metric."
+      },
+      "supplemental_score": 0.58,
+      "supplemental_metrics": null,
+      "official_saved_metrics": null,
+      "fallback_count": 0,
+      "fully_correct_or_successful": 58,
+      "fractional_score_count": 0,
+      "validation_selection_score": 0.9,
+      "selected_artifact_digest": "723316714e36d15592a67b70618e2ebc6b1697ae99e7bdebe0b28062871218e4",
+      "evaluation_source": {
+        "path": "runs/local_qwen3_formal_40k_v1/finer_mce/evaluation_test.json",
+        "sha256": "3a5a5d826d1902d2a39408360840398f2afca7f6c4040136418fd9805e05d18f"
+      }
+    },
+    {
+      "dataset": "finer",
+      "method": "ace_no_reflection",
+      "split": "test",
+      "count": 100,
+      "original_usable_count": 98,
+      "original_failure_count": 2,
+      "original_score": null,
+      "original_metrics": null,
+      "original_missing_score_bounds": {
+        "known_score_sum": 66.0,
+        "missing_count": 2,
+        "possible_mean_low": 0.66,
+        "possible_mean_high": 0.68,
+        "definition": "Logical range with missing scores in [0,1]; not imputation or a new original metric."
+      },
+      "supplemental_score": 0.66,
+      "supplemental_metrics": null,
+      "official_saved_metrics": null,
+      "fallback_count": 2,
+      "fully_correct_or_successful": 66,
+      "fractional_score_count": 0,
+      "validation_selection_score": 0.75,
+      "selected_artifact_digest": "daa02ed5834a003c2476e0bd42335a9162da97c6b985cd8ac61f89d513efa290",
+      "evaluation_source": {
+        "path": "runs/local_qwen3_recovery_skip_v1/finer_ace_no_reflection/test/evaluation.json",
+        "sha256": "12745655b4e1eab9c8bd3d291f4e378e2a925faea6057988fe124b564568d634"
+      }
+    },
+    {
+      "dataset": "finer",
+      "method": "ace_rewrite",
+      "split": "test",
+      "count": 100,
+      "original_usable_count": 100,
+      "original_failure_count": 0,
+      "original_score": 0.57,
+      "original_metrics": null,
+      "original_missing_score_bounds": {
+        "known_score_sum": 57.0,
+        "missing_count": 0,
+        "possible_mean_low": 0.57,
+        "possible_mean_high": 0.57,
+        "definition": "Logical range with missing scores in [0,1]; not imputation or a new original metric."
+      },
+      "supplemental_score": 0.57,
+      "supplemental_metrics": null,
+      "official_saved_metrics": null,
+      "fallback_count": 0,
+      "fully_correct_or_successful": 57,
+      "fractional_score_count": 0,
+      "validation_selection_score": 0.8,
+      "selected_artifact_digest": "d970e661827339af7d3edb7a9fe4287c0610ae3033010eed5370eddd119ef715",
+      "evaluation_source": {
+        "path": "runs/local_qwen3_recovery_skip_v1/finer_ace_rewrite/test/evaluation.json",
+        "sha256": "31e8617abc4321d85517b427441e4b14063986a0f6d47f9ccf5fa13aec60954a"
+      }
+    },
+    {
+      "dataset": "finer",
+      "method": "mce_fixed_skill",
+      "split": "test",
+      "count": 100,
+      "original_usable_count": 100,
+      "original_failure_count": 0,
+      "original_score": 0.58,
+      "original_metrics": null,
+      "original_missing_score_bounds": {
+        "known_score_sum": 58.0,
+        "missing_count": 0,
+        "possible_mean_low": 0.58,
+        "possible_mean_high": 0.58,
+        "definition": "Logical range with missing scores in [0,1]; not imputation or a new original metric."
+      },
+      "supplemental_score": 0.58,
+      "supplemental_metrics": null,
+      "official_saved_metrics": null,
+      "fallback_count": 0,
+      "fully_correct_or_successful": 58,
+      "fractional_score_count": 0,
+      "validation_selection_score": 0.9,
+      "selected_artifact_digest": "723316714e36d15592a67b70618e2ebc6b1697ae99e7bdebe0b28062871218e4",
+      "evaluation_source": {
+        "path": "runs/local_qwen3_recovery_skip_v1/finer_mce_fixed_skill/test/evaluation.json",
+        "sha256": "b9b05d4030c447ec4c98faae5cdce315c22e161991ecc47a94cd6c3cf2f28c6b"
+      }
+    },
+    {
+      "dataset": "appworld",
+      "method": "baseline",
+      "split": "test_normal",
+      "count": 9,
+      "original_usable_count": 9,
+      "original_failure_count": 0,
+      "original_score": 0.2222222222222222,
+      "original_metrics": {
+        "TGC": 22.22222222222222,
+        "SGC": 0.0,
+        "tasks": 9,
+        "scenarios": 3,
+        "successful_tasks": 2.0,
+        "successful_scenarios": 0.0
+      },
+      "original_missing_score_bounds": {
+        "known_score_sum": 2.0,
+        "missing_count": 0,
+        "possible_mean_low": 0.2222222222222222,
+        "possible_mean_high": 0.2222222222222222,
+        "definition": "Logical range with missing scores in [0,1]; not imputation or a new original metric."
+      },
+      "supplemental_score": 0.2222222222222222,
+      "supplemental_metrics": {
+        "TGC": 22.22222222222222,
+        "SGC": 0.0,
+        "tasks": 9,
+        "scenarios": 3,
+        "successful_tasks": 2.0,
+        "successful_scenarios": 0.0
+      },
+      "official_saved_metrics": {
+        "task_goal_completion": 22.2,
+        "scenario_goal_completion": 0.0
+      },
+      "fallback_count": 0,
+      "fully_correct_or_successful": 2,
+      "fractional_score_count": 0,
+      "validation_selection_score": 0.833,
+      "selected_artifact_digest": "e35b48e84654ad51a5b1ee607e3f203550707c71e3d5017aa212ff3aa1fc578b",
+      "evaluation_source": {
+        "path": "runs/local_qwen3_recovery_skip_v1/appworld_baseline/test_normal/evaluation.json",
+        "sha256": "2101e5762495d027529e26de31c8b247b7d7ddb8b8dd807037e0f3b972f89004"
+      }
+    },
+    {
+      "dataset": "appworld",
+      "method": "baseline",
+      "split": "test_challenge",
+      "count": 9,
+      "original_usable_count": 9,
+      "original_failure_count": 0,
+      "original_score": 0.3333333333333333,
+      "original_metrics": {
+        "TGC": 33.33333333333333,
+        "SGC": 33.33333333333333,
+        "tasks": 9,
+        "scenarios": 3,
+        "successful_tasks": 3.0,
+        "successful_scenarios": 1.0
+      },
+      "original_missing_score_bounds": {
+        "known_score_sum": 3.0,
+        "missing_count": 0,
+        "possible_mean_low": 0.3333333333333333,
+        "possible_mean_high": 0.3333333333333333,
+        "definition": "Logical range with missing scores in [0,1]; not imputation or a new original metric."
+      },
+      "supplemental_score": 0.3333333333333333,
+      "supplemental_metrics": {
+        "TGC": 33.33333333333333,
+        "SGC": 33.33333333333333,
+        "tasks": 9,
+        "scenarios": 3,
+        "successful_tasks": 3.0,
+        "successful_scenarios": 1.0
+      },
+      "official_saved_metrics": {
+        "task_goal_completion": 33.3,
+        "scenario_goal_completion": 33.3
+      },
+      "fallback_count": 0,
+      "fully_correct_or_successful": 3,
+      "fractional_score_count": 0,
+      "validation_selection_score": 0.833,
+      "selected_artifact_digest": "e35b48e84654ad51a5b1ee607e3f203550707c71e3d5017aa212ff3aa1fc578b",
+      "evaluation_source": {
+        "path": "runs/local_qwen3_recovery_skip_v1/appworld_baseline/test_challenge/evaluation.json",
+        "sha256": "eb2316aff82210650d97244f951b789491642134c0b7ddcae2876fdfae758bc3"
+      }
+    },
+    {
+      "dataset": "appworld",
+      "method": "ace",
+      "split": "test_normal",
+      "count": 9,
+      "original_usable_count": 9,
+      "original_failure_count": 0,
+      "original_score": 0.2222222222222222,
+      "original_metrics": {
+        "TGC": 22.22222222222222,
+        "SGC": 0.0,
+        "tasks": 9,
+        "scenarios": 3,
+        "successful_tasks": 2.0,
+        "successful_scenarios": 0.0
+      },
+      "original_missing_score_bounds": {
+        "known_score_sum": 2.0,
+        "missing_count": 0,
+        "possible_mean_low": 0.2222222222222222,
+        "possible_mean_high": 0.2222222222222222,
+        "definition": "Logical range with missing scores in [0,1]; not imputation or a new original metric."
+      },
+      "supplemental_score": 0.2222222222222222,
+      "supplemental_metrics": {
+        "TGC": 22.22222222222222,
+        "SGC": 0.0,
+        "tasks": 9,
+        "scenarios": 3,
+        "successful_tasks": 2.0,
+        "successful_scenarios": 0.0
+      },
+      "official_saved_metrics": {
+        "task_goal_completion": 22.2,
+        "scenario_goal_completion": 0.0
+      },
+      "fallback_count": 0,
+      "fully_correct_or_successful": 2,
+      "fractional_score_count": 0,
+      "validation_selection_score": 0.833,
+      "selected_artifact_digest": "902266aa457cacd89e6b5c3d0aa91c92e5cd7e5c6bebc0968402350c7bec6cea",
+      "evaluation_source": {
+        "path": "runs/local_qwen3_recovery_skip_v1/appworld_ace/test_normal/evaluation.json",
+        "sha256": "83621d7e7496c2b90fe90fd2e2ad6f4c406362775b2bf5f3408b119279acc592"
+      }
+    },
+    {
+      "dataset": "appworld",
+      "method": "ace",
+      "split": "test_challenge",
+      "count": 9,
+      "original_usable_count": 9,
+      "original_failure_count": 0,
+      "original_score": 0.3333333333333333,
+      "original_metrics": {
+        "TGC": 33.33333333333333,
+        "SGC": 33.33333333333333,
+        "tasks": 9,
+        "scenarios": 3,
+        "successful_tasks": 3.0,
+        "successful_scenarios": 1.0
+      },
+      "original_missing_score_bounds": {
+        "known_score_sum": 3.0,
+        "missing_count": 0,
+        "possible_mean_low": 0.3333333333333333,
+        "possible_mean_high": 0.3333333333333333,
+        "definition": "Logical range with missing scores in [0,1]; not imputation or a new original metric."
+      },
+      "supplemental_score": 0.3333333333333333,
+      "supplemental_metrics": {
+        "TGC": 33.33333333333333,
+        "SGC": 33.33333333333333,
+        "tasks": 9,
+        "scenarios": 3,
+        "successful_tasks": 3.0,
+        "successful_scenarios": 1.0
+      },
+      "official_saved_metrics": {
+        "task_goal_completion": 33.3,
+        "scenario_goal_completion": 33.3
+      },
+      "fallback_count": 0,
+      "fully_correct_or_successful": 3,
+      "fractional_score_count": 0,
+      "validation_selection_score": 0.833,
+      "selected_artifact_digest": "902266aa457cacd89e6b5c3d0aa91c92e5cd7e5c6bebc0968402350c7bec6cea",
+      "evaluation_source": {
+        "path": "runs/local_qwen3_recovery_skip_v1/appworld_ace/test_challenge/evaluation.json",
+        "sha256": "c6134d771eb77dfab29060dd4b8fe1db61ba4dc71433ce2734160d88a198c9d9"
+      }
+    },
+    {
+      "dataset": "appworld",
+      "method": "mce",
+      "split": "test_normal",
+      "count": 9,
+      "original_usable_count": 9,
+      "original_failure_count": 0,
+      "original_score": 0.2222222222222222,
+      "original_metrics": {
+        "TGC": 22.22222222222222,
+        "SGC": 0.0,
+        "tasks": 9,
+        "scenarios": 3,
+        "successful_tasks": 2.0,
+        "successful_scenarios": 0.0
+      },
+      "original_missing_score_bounds": {
+        "known_score_sum": 2.0,
+        "missing_count": 0,
+        "possible_mean_low": 0.2222222222222222,
+        "possible_mean_high": 0.2222222222222222,
+        "definition": "Logical range with missing scores in [0,1]; not imputation or a new original metric."
+      },
+      "supplemental_score": 0.2222222222222222,
+      "supplemental_metrics": {
+        "TGC": 22.22222222222222,
+        "SGC": 0.0,
+        "tasks": 9,
+        "scenarios": 3,
+        "successful_tasks": 2.0,
+        "successful_scenarios": 0.0
+      },
+      "official_saved_metrics": {
+        "task_goal_completion": 22.2,
+        "scenario_goal_completion": 0.0
+      },
+      "fallback_count": 0,
+      "fully_correct_or_successful": 2,
+      "fractional_score_count": 0,
+      "validation_selection_score": 0.833,
+      "selected_artifact_digest": "0a6ec6fcc3d9ce5a0487d208b77793ffc2e59129c0733026bf3b77ff1fb2d09f",
+      "evaluation_source": {
+        "path": "runs/local_qwen3_recovery_skip_v1/appworld_mce/test_normal/evaluation.json",
+        "sha256": "212a52a2b5d1712635fd83190e89e0eff922589c210e5ff833824b231e33df9c"
+      }
+    },
+    {
+      "dataset": "appworld",
+      "method": "mce",
+      "split": "test_challenge",
+      "count": 9,
+      "original_usable_count": 9,
+      "original_failure_count": 0,
+      "original_score": 0.3333333333333333,
+      "original_metrics": {
+        "TGC": 33.33333333333333,
+        "SGC": 33.33333333333333,
+        "tasks": 9,
+        "scenarios": 3,
+        "successful_tasks": 3.0,
+        "successful_scenarios": 1.0
+      },
+      "original_missing_score_bounds": {
+        "known_score_sum": 3.0,
+        "missing_count": 0,
+        "possible_mean_low": 0.3333333333333333,
+        "possible_mean_high": 0.3333333333333333,
+        "definition": "Logical range with missing scores in [0,1]; not imputation or a new original metric."
+      },
+      "supplemental_score": 0.3333333333333333,
+      "supplemental_metrics": {
+        "TGC": 33.33333333333333,
+        "SGC": 33.33333333333333,
+        "tasks": 9,
+        "scenarios": 3,
+        "successful_tasks": 3.0,
+        "successful_scenarios": 1.0
+      },
+      "official_saved_metrics": {
+        "task_goal_completion": 33.3,
+        "scenario_goal_completion": 33.3
+      },
+      "fallback_count": 0,
+      "fully_correct_or_successful": 3,
+      "fractional_score_count": 0,
+      "validation_selection_score": 0.833,
+      "selected_artifact_digest": "0a6ec6fcc3d9ce5a0487d208b77793ffc2e59129c0733026bf3b77ff1fb2d09f",
+      "evaluation_source": {
+        "path": "runs/local_qwen3_recovery_skip_v1/appworld_mce/test_challenge/evaluation.json",
+        "sha256": "f8b75ecd54618d73ed4aac6f258f60b966c0e2e0bc8069f46ed9f1c4cdbba398"
+      }
+    },
+    {
+      "dataset": "appworld",
+      "method": "mce_fixed_skill",
+      "split": "test_normal",
+      "count": 9,
+      "original_usable_count": 9,
+      "original_failure_count": 0,
+      "original_score": 0.2222222222222222,
+      "original_metrics": {
+        "TGC": 22.22222222222222,
+        "SGC": 0.0,
+        "tasks": 9,
+        "scenarios": 3,
+        "successful_tasks": 2.0,
+        "successful_scenarios": 0.0
+      },
+      "original_missing_score_bounds": {
+        "known_score_sum": 2.0,
+        "missing_count": 0,
+        "possible_mean_low": 0.2222222222222222,
+        "possible_mean_high": 0.2222222222222222,
+        "definition": "Logical range with missing scores in [0,1]; not imputation or a new original metric."
+      },
+      "supplemental_score": 0.2222222222222222,
+      "supplemental_metrics": {
+        "TGC": 22.22222222222222,
+        "SGC": 0.0,
+        "tasks": 9,
+        "scenarios": 3,
+        "successful_tasks": 2.0,
+        "successful_scenarios": 0.0
+      },
+      "official_saved_metrics": {
+        "task_goal_completion": 22.2,
+        "scenario_goal_completion": 0.0
+      },
+      "fallback_count": 0,
+      "fully_correct_or_successful": 2,
+      "fractional_score_count": 0,
+      "validation_selection_score": 0.833,
+      "selected_artifact_digest": "0a6ec6fcc3d9ce5a0487d208b77793ffc2e59129c0733026bf3b77ff1fb2d09f",
+      "evaluation_source": {
+        "path": "runs/local_qwen3_recovery_skip_v1/appworld_mce_fixed_skill/test_normal/evaluation.json",
+        "sha256": "9ba88304d3e7b684a00f1ba281ddb152fd1b20662753c5db40dd69e8ca005c00"
+      }
+    },
+    {
+      "dataset": "appworld",
+      "method": "mce_fixed_skill",
+      "split": "test_challenge",
+      "count": 9,
+      "original_usable_count": 9,
+      "original_failure_count": 0,
+      "original_score": 0.3333333333333333,
+      "original_metrics": {
+        "TGC": 33.33333333333333,
+        "SGC": 33.33333333333333,
+        "tasks": 9,
+        "scenarios": 3,
+        "successful_tasks": 3.0,
+        "successful_scenarios": 1.0
+      },
+      "original_missing_score_bounds": {
+        "known_score_sum": 3.0,
+        "missing_count": 0,
+        "possible_mean_low": 0.3333333333333333,
+        "possible_mean_high": 0.3333333333333333,
+        "definition": "Logical range with missing scores in [0,1]; not imputation or a new original metric."
+      },
+      "supplemental_score": 0.3333333333333333,
+      "supplemental_metrics": {
+        "TGC": 33.33333333333333,
+        "SGC": 33.33333333333333,
+        "tasks": 9,
+        "scenarios": 3,
+        "successful_tasks": 3.0,
+        "successful_scenarios": 1.0
+      },
+      "official_saved_metrics": {
+        "task_goal_completion": 33.3,
+        "scenario_goal_completion": 33.3
+      },
+      "fallback_count": 0,
+      "fully_correct_or_successful": 3,
+      "fractional_score_count": 0,
+      "validation_selection_score": 0.833,
+      "selected_artifact_digest": "0a6ec6fcc3d9ce5a0487d208b77793ffc2e59129c0733026bf3b77ff1fb2d09f",
+      "evaluation_source": {
+        "path": "runs/local_qwen3_recovery_skip_v1/appworld_mce_fixed_skill/test_challenge/evaluation.json",
+        "sha256": "3292d4445c0e9e8eea2f3ce7d4d323e4aa2f98dbb914b088524058e7c11415e4"
+      }
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "dataset": "finer",
+      "split": "test",
+      "reference": "baseline",
+      "candidate": "ace",
+      "uses_fallback_outputs": false,
+      "discordant_examples_or_tasks": 36,
+      "candidate_higher": 31,
+      "candidate_lower": 5,
+      "units": 100,
+      "task_count": 100,
+      "resampling_unit": "example",
+      "repeats": 10000,
+      "seed": 20261123,
+      "method": "paired percentile bootstrap, 95%, linear percentile interpolation",
+      "metrics": {
+        "official_mean_token_match": {
+          "delta_pp": 26.0,
+          "ci_low_pp": 16.0,
+          "ci_high_pp": 37.0
+        }
+      },
+      "scope": "conditional on a single selected artifact; no learning-seed variance or multiplicity correction; few scenarios give coarse, unstable intervals"
+    },
+    {
+      "dataset": "finer",
+      "split": "test",
+      "reference": "baseline",
+      "candidate": "mce",
+      "uses_fallback_outputs": false,
+      "discordant_examples_or_tasks": 32,
+      "candidate_higher": 28,
+      "candidate_lower": 4,
+      "units": 100,
+      "task_count": 100,
+      "resampling_unit": "example",
+      "repeats": 10000,
+      "seed": 20261123,
+      "method": "paired percentile bootstrap, 95%, linear percentile interpolation",
+      "metrics": {
+        "official_mean_token_match": {
+          "delta_pp": 24.0,
+          "ci_low_pp": 14.000000000000002,
+          "ci_high_pp": 34.0
+        }
+      },
+      "scope": "conditional on a single selected artifact; no learning-seed variance or multiplicity correction; few scenarios give coarse, unstable intervals"
+    },
+    {
+      "dataset": "finer",
+      "split": "test",
+      "reference": "baseline",
+      "candidate": "ace_no_reflection",
+      "uses_fallback_outputs": true,
+      "discordant_examples_or_tasks": 42,
+      "candidate_higher": 37,
+      "candidate_lower": 5,
+      "units": 100,
+      "task_count": 100,
+      "resampling_unit": "example",
+      "repeats": 10000,
+      "seed": 20261123,
+      "method": "paired percentile bootstrap, 95%, linear percentile interpolation",
+      "metrics": {
+        "official_mean_token_match": {
+          "delta_pp": 32.0,
+          "ci_low_pp": 21.0,
+          "ci_high_pp": 43.0
+        }
+      },
+      "scope": "conditional on a single selected artifact; no learning-seed variance or multiplicity correction; few scenarios give coarse, unstable intervals"
+    },
+    {
+      "dataset": "finer",
+      "split": "test",
+      "reference": "baseline",
+      "candidate": "ace_rewrite",
+      "uses_fallback_outputs": false,
+      "discordant_examples_or_tasks": 33,
+      "candidate_higher": 28,
+      "candidate_lower": 5,
+      "units": 100,
+      "task_count": 100,
+      "resampling_unit": "example",
+      "repeats": 10000,
+      "seed": 20261123,
+      "method": "paired percentile bootstrap, 95%, linear percentile interpolation",
+      "metrics": {
+        "official_mean_token_match": {
+          "delta_pp": 23.0,
+          "ci_low_pp": 13.0,
+          "ci_high_pp": 33.0
+        }
+      },
+      "scope": "conditional on a single selected artifact; no learning-seed variance or multiplicity correction; few scenarios give coarse, unstable intervals"
+    },
+    {
+      "dataset": "finer",
+      "split": "test",
+      "reference": "baseline",
+      "candidate": "mce_fixed_skill",
+      "uses_fallback_outputs": false,
+      "discordant_examples_or_tasks": 32,
+      "candidate_higher": 28,
+      "candidate_lower": 4,
+      "units": 100,
+      "task_count": 100,
+      "resampling_unit": "example",
+      "repeats": 10000,
+      "seed": 20261123,
+      "method": "paired percentile bootstrap, 95%, linear percentile interpolation",
+      "metrics": {
+        "official_mean_token_match": {
+          "delta_pp": 24.0,
+          "ci_low_pp": 14.000000000000002,
+          "ci_high_pp": 34.0
+        }
+      },
+      "scope": "conditional on a single selected artifact; no learning-seed variance or multiplicity correction; few scenarios give coarse, unstable intervals"
+    },
+    {
+      "dataset": "finer",
+      "split": "test",
+      "reference": "ace_no_reflection",
+      "candidate": "ace",
+      "uses_fallback_outputs": true,
+      "discordant_examples_or_tasks": 18,
+      "candidate_higher": 6,
+      "candidate_lower": 12,
+      "units": 100,
+      "task_count": 100,
+      "resampling_unit": "example",
+      "repeats": 10000,
+      "seed": 20261123,
+      "method": "paired percentile bootstrap, 95%, linear percentile interpolation",
+      "metrics": {
+        "official_mean_token_match": {
+          "delta_pp": -6.0,
+          "ci_low_pp": -14.000000000000002,
+          "ci_high_pp": 2.0
+        }
+      },
+      "scope": "conditional on a single selected artifact; no learning-seed variance or multiplicity correction; few scenarios give coarse, unstable intervals"
+    },
+    {
+      "dataset": "finer",
+      "split": "test",
+      "reference": "ace_rewrite",
+      "candidate": "ace",
+      "uses_fallback_outputs": false,
+      "discordant_examples_or_tasks": 19,
+      "candidate_higher": 11,
+      "candidate_lower": 8,
+      "units": 100,
+      "task_count": 100,
+      "resampling_unit": "example",
+      "repeats": 10000,
+      "seed": 20261123,
+      "method": "paired percentile bootstrap, 95%, linear percentile interpolation",
+      "metrics": {
+        "official_mean_token_match": {
+          "delta_pp": 3.0,
+          "ci_low_pp": -5.0,
+          "ci_high_pp": 12.0
+        }
+      },
+      "scope": "conditional on a single selected artifact; no learning-seed variance or multiplicity correction; few scenarios give coarse, unstable intervals"
+    },
+    {
+      "dataset": "finer",
+      "split": "test",
+      "reference": "mce_fixed_skill",
+      "candidate": "mce",
+      "uses_fallback_outputs": false,
+      "discordant_examples_or_tasks": 0,
+      "candidate_higher": 0,
+      "candidate_lower": 0,
+      "units": 100,
+      "task_count": 100,
+      "resampling_unit": "example",
+      "repeats": 10000,
+      "seed": 20261123,
+      "method": "paired percentile bootstrap, 95%, linear percentile interpolation",
+      "metrics": {
+        "official_mean_token_match": {
+          "delta_pp": 0.0,
+          "ci_low_pp": 0.0,
+          "ci_high_pp": 0.0
+        }
+      },
+      "scope": "conditional on a single selected artifact; no learning-seed variance or multiplicity correction; few scenarios give coarse, unstable intervals"
+    },
+    {
+      "dataset": "finer",
+      "split": "test",
+      "reference": "ace",
+      "candidate": "mce",
+      "uses_fallback_outputs": false,
+      "discordant_examples_or_tasks": 22,
+      "candidate_higher": 10,
+      "candidate_lower": 12,
+      "units": 100,
+      "task_count": 100,
+      "resampling_unit": "example",
+      "repeats": 10000,
+      "seed": 20261123,
+      "method": "paired percentile bootstrap, 95%, linear percentile interpolation",
+      "metrics": {
+        "official_mean_token_match": {
+          "delta_pp": -2.0,
+          "ci_low_pp": -11.0,
+          "ci_high_pp": 7.000000000000001
+        }
+      },
+      "scope": "conditional on a single selected artifact; no learning-seed variance or multiplicity correction; few scenarios give coarse, unstable intervals"
+    },
+    {
+      "dataset": "appworld",
+      "split": "test_normal",
+      "reference": "baseline",
+      "candidate": "ace",
+      "uses_fallback_outputs": false,
+      "discordant_examples_or_tasks": 0,
+      "candidate_higher": 0,
+      "candidate_lower": 0,
+      "units": 3,
+      "task_count": 9,
+      "resampling_unit": "complete_three_task_scenario",
+      "repeats": 10000,
+      "seed": 20261123,
+      "method": "paired percentile bootstrap, 95%, linear percentile interpolation",
+      "metrics": {
+        "TGC": {
+          "delta_pp": 0.0,
+          "ci_low_pp": 0.0,
+          "ci_high_pp": 0.0
+        },
+        "SGC": {
+          "delta_pp": 0.0,
+          "ci_low_pp": 0.0,
+          "ci_high_pp": 0.0
+        }
+      },
+      "scope": "conditional on a single selected artifact; no learning-seed variance or multiplicity correction; few scenarios give coarse, unstable intervals"
+    },
+    {
+      "dataset": "appworld",
+      "split": "test_normal",
+      "reference": "baseline",
+      "candidate": "mce",
+      "uses_fallback_outputs": false,
+      "discordant_examples_or_tasks": 0,
+      "candidate_higher": 0,
+      "candidate_lower": 0,
+      "units": 3,
+      "task_count": 9,
+      "resampling_unit": "complete_three_task_scenario",
+      "repeats": 10000,
+      "seed": 20261123,
+      "method": "paired percentile bootstrap, 95%, linear percentile interpolation",
+      "metrics": {
+        "TGC": {
+          "delta_pp": 0.0,
+          "ci_low_pp": 0.0,
+          "ci_high_pp": 0.0
+        },
+        "SGC": {
+          "delta_pp": 0.0,
+          "ci_low_pp": 0.0,
+          "ci_high_pp": 0.0
+        }
+      },
+      "scope": "conditional on a single selected artifact; no learning-seed variance or multiplicity correction; few scenarios give coarse, unstable intervals"
+    },
+    {
+      "dataset": "appworld",
+      "split": "test_normal",
+      "reference": "baseline",
+      "candidate": "mce_fixed_skill",
+      "uses_fallback_outputs": false,
+      "discordant_examples_or_tasks": 0,
+      "candidate_higher": 0,
+      "candidate_lower": 0,
+      "units": 3,
+      "task_count": 9,
+      "resampling_unit": "complete_three_task_scenario",
+      "repeats": 10000,
+      "seed": 20261123,
+      "method": "paired percentile bootstrap, 95%, linear percentile interpolation",
+      "metrics": {
+        "TGC": {
+          "delta_pp": 0.0,
+          "ci_low_pp": 0.0,
+          "ci_high_pp": 0.0
+        },
+        "SGC": {
+          "delta_pp": 0.0,
+          "ci_low_pp": 0.0,
+          "ci_high_pp": 0.0
+        }
+      },
+      "scope": "conditional on a single selected artifact; no learning-seed variance or multiplicity correction; few scenarios give coarse, unstable intervals"
+    },
+    {
+      "dataset": "appworld",
+      "split": "test_normal",
+      "reference": "mce_fixed_skill",
+      "candidate": "mce",
+      "uses_fallback_outputs": false,
+      "discordant_examples_or_tasks": 0,
+      "candidate_higher": 0,
+      "candidate_lower": 0,
+      "units": 3,
+      "task_count": 9,
+      "resampling_unit": "complete_three_task_scenario",
+      "repeats": 10000,
+      "seed": 20261123,
+      "method": "paired percentile bootstrap, 95%, linear percentile interpolation",
+      "metrics": {
+        "TGC": {
+          "delta_pp": 0.0,
+          "ci_low_pp": 0.0,
+          "ci_high_pp": 0.0
+        },
+        "SGC": {
+          "delta_pp": 0.0,
+          "ci_low_pp": 0.0,
+          "ci_high_pp": 0.0
+        }
+      },
+      "scope": "conditional on a single selected artifact; no learning-seed variance or multiplicity correction; few scenarios give coarse, unstable intervals"
+    },
+    {
+      "dataset": "appworld",
+      "split": "test_normal",
+      "reference": "ace",
+      "candidate": "mce",
+      "uses_fallback_outputs": false,
+      "discordant_examples_or_tasks": 0,
+      "candidate_higher": 0,
+      "candidate_lower": 0,
+      "units": 3,
+      "task_count": 9,
+      "resampling_unit": "complete_three_task_scenario",
+      "repeats": 10000,
+      "seed": 20261123,
+      "method": "paired percentile bootstrap, 95%, linear percentile interpolation",
+      "metrics": {
+        "TGC": {
+          "delta_pp": 0.0,
+          "ci_low_pp": 0.0,
+          "ci_high_pp": 0.0
+        },
+        "SGC": {
+          "delta_pp": 0.0,
+          "ci_low_pp": 0.0,
+          "ci_high_pp": 0.0
+        }
+      },
+      "scope": "conditional on a single selected artifact; no learning-seed variance or multiplicity correction; few scenarios give coarse, unstable intervals"
+    },
+    {
+      "dataset": "appworld",
+      "split": "test_challenge",
+      "reference": "baseline",
+      "candidate": "ace",
+      "uses_fallback_outputs": false,
+      "discordant_examples_or_tasks": 0,
+      "candidate_higher": 0,
+      "candidate_lower": 0,
+      "units": 3,
+      "task_count": 9,
+      "resampling_unit": "complete_three_task_scenario",
+      "repeats": 10000,
+      "seed": 20261123,
+      "method": "paired percentile bootstrap, 95%, linear percentile interpolation",
+      "metrics": {
+        "TGC": {
+          "delta_pp": 0.0,
+          "ci_low_pp": 0.0,
+          "ci_high_pp": 0.0
+        },
+        "SGC": {
+          "delta_pp": 0.0,
+          "ci_low_pp": 0.0,
+          "ci_high_pp": 0.0
+        }
+      },
+      "scope": "conditional on a single selected artifact; no learning-seed variance or multiplicity correction; few scenarios give coarse, unstable intervals"
+    },
+    {
+      "dataset": "appworld",
+      "split": "test_challenge",
+      "reference": "baseline",
+      "candidate": "mce",
+      "uses_fallback_outputs": false,
+      "discordant_examples_or_tasks": 0,
+      "candidate_higher": 0,
+      "candidate_lower": 0,
+      "units": 3,
+      "task_count": 9,
+      "resampling_unit": "complete_three_task_scenario",
+      "repeats": 10000,
+      "seed": 20261123,
+      "method": "paired percentile bootstrap, 95%, linear percentile interpolation",
+      "metrics": {
+        "TGC": {
+          "delta_pp": 0.0,
+          "ci_low_pp": 0.0,
+          "ci_high_pp": 0.0
+        },
+        "SGC": {
+          "delta_pp": 0.0,
+          "ci_low_pp": 0.0,
+          "ci_high_pp": 0.0
+        }
+      },
+      "scope": "conditional on a single selected artifact; no learning-seed variance or multiplicity correction; few scenarios give coarse, unstable intervals"
+    },
+    {
+      "dataset": "appworld",
+      "split": "test_challenge",
+      "reference": "baseline",
+      "candidate": "mce_fixed_skill",
+      "uses_fallback_outputs": false,
+      "discordant_examples_or_tasks": 0,
+      "candidate_higher": 0,
+      "candidate_lower": 0,
+      "units": 3,
+      "task_count": 9,
+      "resampling_unit": "complete_three_task_scenario",
+      "repeats": 10000,
+      "seed": 20261123,
+      "method": "paired percentile bootstrap, 95%, linear percentile interpolation",
+      "metrics": {
+        "TGC": {
+          "delta_pp": 0.0,
+          "ci_low_pp": 0.0,
+          "ci_high_pp": 0.0
+        },
+        "SGC": {
+          "delta_pp": 0.0,
+          "ci_low_pp": 0.0,
+          "ci_high_pp": 0.0
+        }
+      },
+      "scope": "conditional on a single selected artifact; no learning-seed variance or multiplicity correction; few scenarios give coarse, unstable intervals"
+    },
+    {
+      "dataset": "appworld",
+      "split": "test_challenge",
+      "reference": "mce_fixed_skill",
+      "candidate": "mce",
+      "uses_fallback_outputs": false,
+      "discordant_examples_or_tasks": 0,
+      "candidate_higher": 0,
+      "candidate_lower": 0,
+      "units": 3,
+      "task_count": 9,
+      "resampling_unit": "complete_three_task_scenario",
+      "repeats": 10000,
+      "seed": 20261123,
+      "method": "paired percentile bootstrap, 95%, linear percentile interpolation",
+      "metrics": {
+        "TGC": {
+          "delta_pp": 0.0,
+          "ci_low_pp": 0.0,
+          "ci_high_pp": 0.0
+        },
+        "SGC": {
+          "delta_pp": 0.0,
+          "ci_low_pp": 0.0,
+          "ci_high_pp": 0.0
+        }
+      },
+      "scope": "conditional on a single selected artifact; no learning-seed variance or multiplicity correction; few scenarios give coarse, unstable intervals"
+    },
+    {
+      "dataset": "appworld",
+      "split": "test_challenge",
+      "reference": "ace",
+      "candidate": "mce",
+      "uses_fallback_outputs": false,
+      "discordant_examples_or_tasks": 0,
+      "candidate_higher": 0,
+      "candidate_lower": 0,
+      "units": 3,
+      "task_count": 9,
+      "resampling_unit": "complete_three_task_scenario",
+      "repeats": 10000,
+      "seed": 20261123,
+      "method": "paired percentile bootstrap, 95%, linear percentile interpolation",
+      "metrics": {
+        "TGC": {
+          "delta_pp": 0.0,
+          "ci_low_pp": 0.0,
+          "ci_high_pp": 0.0
+        },
+        "SGC": {
+          "delta_pp": 0.0,
+          "ci_low_pp": 0.0,
+          "ci_high_pp": 0.0
+        }
+      },
+      "scope": "conditional on a single selected artifact; no learning-seed variance or multiplicity correction; few scenarios give coarse, unstable intervals"
+    }
+  ],
+  "accounting": {
+    "ledgers": {
+      "formal": {
+        "reserved_or_sent_requests": 1803,
+        "actual_generations": 1803,
+        "complete_generation_tokens": {
+          "prompt_tokens": 8744897,
+          "completion_tokens": 259325,
+          "total_tokens": 9004222
+        }
+      },
+      "recovery_new_only": {
+        "reserved_or_sent_requests": 601,
+        "actual_generations": 601,
+        "complete_generation_tokens": {
+          "prompt_tokens": 4175191,
+          "completion_tokens": 73283,
+          "total_tokens": 4248474
+        }
+      },
+      "fallback_new_only": {
+        "reserved_or_sent_requests": 2,
+        "actual_generations": 2,
+        "complete_generation_tokens": {
+          "prompt_tokens": 8606,
+          "completion_tokens": 135,
+          "total_tokens": 8741
+        }
+      }
+    },
+    "parent_and_engineering": {
+      "schema": "context-extension-cost-v1",
+      "parent_study": "/home/linjiasu/Generative Artificial Intelligence/rsi-context-project/runs/local_qwen3_formal_v3",
+      "parent_registry_digest": "1878be84b09d66447bf4531c8ae0a59d38bc9cf38f395df4cade15e450d6757e",
+      "inherited_arms": [
+        "finer_ace",
+        "finer_baseline"
+      ],
+      "parent_total": {
+        "reserved_or_sent_requests": 408,
+        "actual_generations": 408,
+        "complete_generation_tokens": {
+          "prompt_tokens": 1418900,
+          "completion_tokens": 98277,
+          "total_tokens": 1517177
+        }
+      },
+      "inherited_selections": {
+        "reserved_or_sent_requests": 305,
+        "actual_generations": 305,
+        "complete_generation_tokens": {
+          "prompt_tokens": 1118636,
+          "completion_tokens": 83511,
+          "total_tokens": 1202147
+        }
+      },
+      "discarded_parent_attempt": {
+        "reserved_or_sent_requests": 103,
+        "actual_generations": 103,
+        "complete_generation_tokens": {
+          "prompt_tokens": 300264,
+          "completion_tokens": 14766,
+          "total_tokens": 315030
+        }
+      },
+      "new_study": {
+        "reserved_or_sent_requests": 1803,
+        "actual_generations": 1803,
+        "complete_generation_tokens": {
+          "prompt_tokens": 8744897,
+          "completion_tokens": 259325,
+          "total_tokens": 9004222
+        }
+      },
+      "engineering_probe": {
+        "actual_generations": 4,
+        "complete_generation_tokens": {
+          "prompt_tokens": 123576,
+          "completion_tokens": 9161,
+          "total_tokens": 132737
+        },
+        "registered_breakdown": {
+          "prior_failed_probe_actual_generations": 1,
+          "failed_format_probe_actual_generations": 2,
+          "current_probe_actual_generations": 1,
+          "current_probe_token_usage": {
+            "prompt_tokens": 40959,
+            "completion_tokens": 1,
+            "total_tokens": 40960
+          },
+          "prior_failed_probe_token_usage": {
+            "prompt_tokens": 24852,
+            "completion_tokens": 4096,
+            "total_tokens": 28948
+          },
+          "failed_format_probe_token_usage": {
+            "prompt_tokens": 57765,
+            "completion_tokens": 5064,
+            "total_tokens": 62829
+          },
+          "prior_failed_probe_active_service_seconds": 178.8881288319826,
+          "failed_format_probe_active_service_seconds": 247.72812174400315
+        },
+        "scope": "All recorded engineering generation calls, including failed/unusable outputs; excluded from benchmark scores"
+      },
+      "cumulative": {
+        "actual_generations": 2215,
+        "complete_generation_tokens": {
+          "prompt_tokens": 10287373,
+          "completion_tokens": 366763,
+          "total_tokens": 10654136
+        }
+      },
+      "registered_accounting": {
+        "total_request_limit": 12000,
+        "parent_actual_generations": 408,
+        "inherited_actual_generations": 305,
+        "discarded_parent_mce_generations": 103,
+        "probe_actual_generations": 4,
+        "new_max_requests": 11588,
+        "prior_failed_probe_actual_generations": 1,
+        "failed_format_probe_actual_generations": 2,
+        "current_probe_actual_generations": 1,
+        "parent_token_usage": {
+          "prompt_tokens": 1418900,
+          "completion_tokens": 98277,
+          "total_tokens": 1517177
+        },
+        "probe_token_usage": {
+          "prompt_tokens": 123576,
+          "completion_tokens": 9161,
+          "total_tokens": 132737
+        },
+        "current_probe_token_usage": {
+          "prompt_tokens": 40959,
+          "completion_tokens": 1,
+          "total_tokens": 40960
+        },
+        "prior_failed_probe_token_usage": {
+          "prompt_tokens": 24852,
+          "completion_tokens": 4096,
+          "total_tokens": 28948
+        },
+        "failed_format_probe_token_usage": {
+          "prompt_tokens": 57765,
+          "completion_tokens": 5064,
+          "total_tokens": 62829
+        },
+        "parent_learning_seconds": {
+          "finer_baseline": 77.97102612600429,
+          "finer_ace": 2597.77140205499,
+          "finer_mce": 486.9418291139882
+        },
+        "total_active_service_seconds_limit": 172800,
+        "parent_active_service_seconds": 3199.1354126699734,
+        "probe_active_service_seconds": 31.5538421489764,
+        "prior_failed_probe_active_service_seconds": 178.8881288319826,
+        "failed_format_probe_active_service_seconds": 247.72812174400315,
+        "new_server_wall_seconds": 169142,
+        "time_scope": "Cumulative parent supervisor time plus all three engineering probes (original v1 load/generation; v2 and current position probe full elapsed). Stopped/offline/review waiting is excluded. Both original failed probes remain charged.",
+        "inheritance_scope": "305 original generations reused once; not a new independent replicate. All 103 discarded parent MCE generations remain charged."
+      },
+      "counting_note": "Cumulative = all parent generations + engineering probes + new generations. Inherited selections are a subset of parent_total, never added again. Cached completion events are not new generations.",
+      "source_check": "Scalar read-only ledger extraction; parent/probe source hashes are checked by registration and execution audit, not this live progress summary."
+    },
+    "cumulative_including_recovery_and_fallback": {
+      "actual_generations": 2818,
+      "complete_generation_tokens": {
+        "prompt_tokens": 14471170,
+        "completion_tokens": 440181,
+        "total_tokens": 14911351
+      }
+    },
+    "counting_rule": "Parent total + engineering + formal + recovery new only + fallback new only; cache reuse never added as new generation.",
+    "scope": "This formal lineage and recorded engineering probes; not all historical pilots or other projects.",
+    "api_charge_cny": 0,
+    "hardware_electricity_cost": null
+  },
+  "limitations": [
+    "单学习seed、单个选中产物；区间不涵盖学习随机性。",
+    "每个AppWorld切分仅3个完整场景，区间粗糙；样本上差值为0不能证明方法总体等价。",
+    "配对区间为探索性分析，未进行多重比较校正；不据此声称总体显著优势。",
+    "两条测试失败已被检查，补救规则在测试后确定；含补救结果不是独立、事前登记的新测试。",
+    "确定性缓存复用不是独立重复；相同分数不证明推理过程相同。",
+    "现有规则可能有语义或来源限制；本分析不是最终语义审计或项目验收。",
+    "原正式研究仍incomplete；本报告不创建或替代其完成标记。"
+  ]
+}

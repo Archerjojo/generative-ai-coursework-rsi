@@ -1,0 +1,23 @@
+{
+  "stage": "pilot",
+  "backend": "local_qwen3",
+  "protocol_revision": "local-pilot-v3",
+  "seed": 42,
+  "ace_epochs": 1,
+  "mce_iterations": 2,
+  "patience": 2,
+  "context_bytes": 12000,
+  "with_training_ground_truth": true,
+  "max_learning_calls": 50,
+  "method": "baseline",
+  "eval_workers": 1,
+  "local_training_view_bytes": 8192,
+  "training_feedback_total_bytes": 32768,
+  "training_view_bytes": 65536,
+  "train_limit": 4,
+  "val_limit": 8,
+  "sample_order": "seeded_shuffle",
+  "max_run_seconds": 3600,
+  "dataset": "finer",
+  "role_contract": "frozen-context-v1"
+}
