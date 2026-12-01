@@ -1,0 +1,165 @@
+\section{Reproducibility Details}
+\label{app:repro}
+
+\subsection{Complete Scoreboard}
+
+\begin{table}[h]
+  \centering
+  \caption{AppWorld stage-1 dev results (30 tasks / 10 scenarios) and the artefact
+  selected for freezing.}
+  \label{tab:dev-stage1}
+  \small
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tabular}{@{}lccccl@{}}
+    \toprule
+    Method & TGC & SGC & Paired & Frozen & Artefact \\
+    \midrule
+    Baseline & 33.3 & 10.0 & --- & empty & --- \\
+    ACE      & 50.0 & 40.0 & $+5/-0$ & epoch 1 & 18 rules, 5{,}605 B \\
+    MCE      & 50.0 & 30.0 & $+5/-0$ & iter 1  & \texttt{rules.md}, 4{,}048 B \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Both methods add five tasks and lose none on dev (Table~\ref{tab:dev-stage1}).
+Zero regression on selection data is a weaker result than it appears: dev was
+also the split used to choose the artefact, so an artefact that regressed on dev
+would simply not have been selected.
+
+\subsection{Prompt Templates}
+
+Each method is a pipeline of prompts over the same solver. The solver prompt is
+the benchmark's official formulation with the knowledge artefact inserted as a
+preamble through a single \texttt{render(query)} interface, so that no method can
+gain by substituting a better solver prompt.
+The ACE Reflector and Curator prompts on FiNER are written for this study and
+share one structure: the Reflector receives the training query, the solver
+trajectory and the gold answer and returns a diagnostic reflection; the Curator
+receives that reflection together with the current playbook and emits a bounded
+list of operations, at most twenty per batch, in the following schema:
+
+\begin{lstlisting}
+Return JSON {"operations":[{"op":"add","section":"...","content":"..."},
+{"op":"update","id":"existing-id","content":"..."},
+{"op":"remove","id":"existing-id"}]}
+\end{lstlisting}
+
+A batch whose operations violate the schema, exceed the twenty-operation bound,
+or push the playbook past 12{,}000 bytes is rejected wholesale and the playbook
+is left unchanged; the run continues with the next item rather than truncating a
+partially applied update.
+
+On AppWorld the ACE Reflector and Curator are not our prompts. They are extracted
+verbatim from the officially released \texttt{ace-appworld} implementation, with
+per-file SHA-256 recorded alongside them, because the released version uses the
+ADD-only curator and we wanted that arm to represent the published system rather
+than our reading of it.
+
+\subsection{Knowledge Artefact Samples}
+
+The contrast drawn in \S\ref{sec:discussion} is checkable against the frozen
+artefacts, so we give the two forms verbatim.
+
+An ACE rule, in which a named API carries an embedded procedure:
+\begin{quote}
+\raggedright\footnotesize\ttfamily
+When retrieving paginated data from the \texttt{show\_transactions} API, use a
+\texttt{while True} loop with a check for empty results to ensure all pages are
+processed, rather than using a fixed \texttt{max\_pages} limit.
+\end{quote}
+
+An MCE rule, which is reference material for one application:
+\begin{quote}
+\raggedright\footnotesize\ttfamily
+Use \texttt{apis.venmo.login(username='email', password='password')} to obtain an
+access token. Ensure the username is the email address and the password is
+retrieved from \texttt{apis.supervisor.show\_account\_passwords()}.
+\end{quote}
+
+Both are correct. Only the first states something a solver can apply to an
+application that did not appear in training, and that difference in what a rule
+carries---not the presence or absence of an application name---is what
+\S\ref{sec:discussion} argues is responsible for the challenge-split divergence.
+
+\subsection{Artefact Sizes}
+
+\begin{table}[h]
+  \centering
+  \caption{Frozen artefact sizes against the 12{,}000-byte cap.}
+  \label{tab:sizes}
+  \begin{tabular}{@{}llrr@{}}
+    \toprule
+    Benchmark & Condition & Bytes & Usage of cap \\
+    \midrule
+    FiNER    & Baseline                    & 0      & 0\% \\
+    FiNER    & ACE                         & 10{,}882 & 91\% \\
+    FiNER    & ACE, no reflection          & 11{,}968 & 99.7\% \\
+    FiNER    & ACE, whole rewrite          & 1{,}251  & 10\% \\
+    FiNER    & MCE (\texttt{rules.md})     & 4{,}503  & 38\% \\
+    AppWorld & ACE                         & 5{,}605  & 47\% \\
+    AppWorld & MCE (\texttt{rules.md})     & 4{,}048  & 34\% \\
+    AppWorld & MCE (\texttt{SKILL.md})     & 3{,}100  & 26\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:sizes} is the basis for two claims in the body. ACE's FiNER
+playbook approaches the ceiling, so the cap is an active constraint there; and
+the whole-rewrite arm retains an eighth of the complete system's text, which is
+the artefact-level evidence used in \S\ref{sec:ablation}.
+
+On AppWorld neither arm approaches the cap. That matters for interpretation: the
+challenge-split divergence cannot be explained by one method running out of
+budget, because neither method used more than half of it.
+
+\subsection{Statistical Procedure}
+
+FiNER intervals are paired percentile bootstrap intervals over \emph{items},
+10{,}000 resamples, seed \texttt{20261123}, computed on the per-item correctness
+vectors that also produce the $+A/-B$ transition counts. Items are independent by
+construction, so resampling at the item level is appropriate.
+
+AppWorld intervals are paired percentile bootstrap intervals over
+\emph{scenarios}, 20{,}000 resamples, on the same seed. Resampling at the scenario
+level rather than the task level respects the dependence among the three tasks
+that constitute a scenario; treating linked tasks as independent would
+underestimate the interval width. The scenario counts are small---twenty-five per
+split---so the intervals are wide by construction, and this is the reason the
+AppWorld effects are reported as directional rather than established.
+
+All intervals are exploratory and uncorrected for multiple comparisons, as stated
+in \S\ref{sec:stats}.
+
+\subsection{Hardware and Runtime}
+
+All inference ran locally on two GPUs in BF16 with PyTorch scaled-dot-product
+attention. The weights are frozen and identified by hash
+\path{40c069824f4251a91eefaf281ebe4c544efd3e18} (Qwen3-14B). Context is limited
+to 40{,}960 tokens with a maximum of 4{,}096 generated tokens per request, greedy
+decoding at \texttt{temperature}=0, \texttt{top\_p}=1, seed 42, and thinking mode
+disabled at the token level by suppressing the two thinking delimiters, so that
+no chain of thought enters either the answer or the training feedback.
+
+AppWorld evaluation is sharded by whole scenario across the two GPUs (thirteen
+scenarios on the first, twelve on the second) rather than by task, because tasks
+within a scenario share state. The three-arm AppWorld study comprises 15{,}587
+generations and 148{,}529{,}193 tokens with no failed or unaccounted requests.
+
+One robustness measure is worth recording. AppWorld trajectories occasionally
+emit a single step with an output large enough to overflow the 40K window. A
+deterministic guard truncates only in that case, keeping the system prompt, the
+few-shot examples and the frozen knowledge artefact intact and marking elided
+history explicitly. It fired in the challenge split 8 times for the baseline, 3
+times for ACE and 0 times for MCE. The asymmetry is a limitation rather than a
+convenience: the baseline was under more context pressure than the methods it is
+compared against.
+
+\subsection{Disclosure: Test-Set Overlap with an Earlier Run}
+
+Eighteen of the 150 AppWorld test tasks (nine in each split) had been evaluated
+in an earlier, differently-configured run of the same study, and results for them
+were known before the artefacts here were frozen. No hyperparameter, prompt or
+rule set was adjusted in response to those outcomes, and the frozen artefacts are
+byte-identical to what the training pass produced; but a reader should treat
+those eighteen tasks as less than fully blind, and we record the overlap here
+rather than in the body because it affects no reported number.

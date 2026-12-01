@@ -1,0 +1,60 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We compared two feedback-driven harness-evolution methods under a frozen
+Qwen3-14B and a fixed external-knowledge budget. The picture that emerges is more
+nuanced than a single accuracy number suggests, and the nuance is the result.
+
+On the single-turn, knowledge-intensive FiNER task, both incremental playbook
+evolution (ACE) and global rule rewriting (MCE) yield large and statistically
+significant gains over a no-learning baseline---at least 24 percentage points in
+each case, with $p<10^{-3}$ for both. This confirms that distilling experience
+into a frozen model's context is an effective way to acquire domain vocabulary,
+and it establishes the precondition for everything else: harness evolution works
+at this model scale.
+
+On the multi-turn AppWorld environment the two methods separate, and they
+separate in the direction their design philosophies predict. ACE, which accretes
+atomic and abstracted rules, improves whole-scenario success from 8.0\% to 14.0\%
+and cuts timeout loops from 42 to 31, and it is the only method that helps on the
+challenge split of unseen applications. MCE, which rewrites its knowledge base
+globally, leads on the in-distribution split but degrades on the challenge split,
+solving none of its twenty-five scenarios. We attribute this to the difference
+between transferable procedure and application-indexed trivia, while noting that
+model capacity and training-set size are confounded in our setup and that the two
+cannot be separated by these experiments.
+
+We are explicit about what is and is not established. Only the FiNER comparisons
+are statistically significant. The pooled AppWorld task-level gain of ACE over the
+baseline is $+2.0$ pp with a confidence interval that crosses zero, and the single
+significant AppWorld contrast---ACE over MCE on scenario completion---is
+exploratory given the number of tests. The AppWorld results are therefore offered
+as a directional pattern consistent across three measures and with a stated
+mechanism, not as established effects.
+
+\paragraph{Future work.}
+Three directions follow directly from what this study could not settle.
+
+First, the transfer mechanism needs to be tested where it can be observed. Our
+ablations were run on FiNER, a single-turn task that measures knowledge
+injection, so the claim that abstracted rules survive to unseen applications
+remains supported by mechanism and aggregate pattern rather than by a direct
+manipulation. Repeating the whole-rewrite and no-reflection conditions on
+AppWorld's challenge split would test it, at a cost of roughly fifty million
+additional tokens per condition---about a third of what the three-arm study
+reported here consumed in total.
+
+Second, the capacity/data confound should be resolved by repeating the comparison
+with a larger model at fixed data and a larger training split at fixed model. The
+two readings of MCE's failure have different consequences---one limits our
+evaluation, the other limits a family of methods---and only a factorial design
+separates them. That MCE's meta-agent made no revision in its single
+opportunity is consistent with the capacity reading, but one revision
+opportunity at one model scale cannot decide it; a longer iteration horizon is
+the cheapest first step.
+
+Third, the ablation sample should be enlarged. With one hundred FiNER items the
+intervals are wider than the effects, and a null result at that size is close to
+uninformative; two thousand items per arm would give the whole-rewrite and
+no-reflection conditions enough power to separate a real three-point effect from
+noise.

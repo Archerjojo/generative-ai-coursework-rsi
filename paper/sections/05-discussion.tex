@@ -1,0 +1,276 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Abstraction in Degree, Not in Kind}
+
+The challenge split is where the two philosophies diverge, and the divergence has
+a mechanical explanation rather than a statistical one. That explanation is
+available directly from the frozen artefacts, so we state it in counts rather
+than in adjectives.
+
+\paragraph{What ACE actually retained.}
+ACE's AppWorld playbook holds eighteen rules in 5{,}605 bytes. We classified
+each rule by whether it names a specific application or a specific API method:
+fourteen do. The playbook is therefore \emph{not} a set of application-free
+procedures, and any account of its transfer advantage has to begin with that
+fact. What distinguishes the rules is what else they carry. Alongside the
+application name, most of them state a procedure that a solver can apply when the
+named API does not exist: the pagination rule names \texttt{show\_transactions}
+but instructs the solver to ``use a \texttt{while True} loop with a check for
+empty results \ldots rather than using a fixed \texttt{max\_pages} limit''; the
+file rule names \texttt{show\_file} but instructs it to ``verify the format of
+the \texttt{content} field \ldots before attempting to parse it''. ACE produces
+application-named rules with a procedure embedded inside them.
+
+\paragraph{What MCE retained instead.}
+MCE's artefact is organised the other way round, and its explicit structure makes
+the measurement exact. Its \texttt{rules.md} is divided into four sections whose
+byte shares are 38.2\% Venmo, 18.1\% Phone, 18.2\% File System and 24.5\% a
+closing general checklist. Three-quarters of the artefact is per-application
+reference material of the form ``use \texttt{apis.venmo.login(username=\ldots,
+password=\ldots)} to obtain an access token'', and the general quarter that
+remains is generic advice about token validity and date formats. No rule in it
+states a procedure learned in one application and applied in another; the
+procedural content that ACE embeds inside its specific rules is, for MCE, absent.
+
+The contrast is therefore real, but it is a contrast in \emph{share} rather than
+in kind, and this constrains the mechanism we are entitled to claim. Applied to
+an unseen application, ACE's playbook is not wholly inert: its general and
+procedural content still applies, and its application-named content is inert
+without being actively misleading. MCE's playbook has almost no such content, so
+on an unseen application nearly all of its bytes are at best useless.
+
+\paragraph{Displacement, quantified.}
+The share matters because the artefact occupies a fixed context budget. A rule
+about a Venmo endpoint consumes bytes that could have carried a general rule
+about guarding return values, and for MCE three-quarters of those bytes are
+unusable outside the applications that produced them. The negative challenge
+result ($-2.7$ pp TGC, $-4.0$ pp SGC) is consistent with this displacement, and
+displacement predicts exactly the pattern observed: a method can look fine
+in-distribution while being actively worse out-of-distribution, because the cost
+of its specific knowledge is paid from a shared budget.
+
+This connects to the timeout result. ACE's timeout reduction from 42 to 31 is
+what general procedural rules buy: an agent that knows to check a return value
+before indexing does not enter a five-step traceback loop. MCE's increase to 47 is
+the same mechanism in reverse: an agent consulting rules that do not apply has no
+better route to the answer than brute retry.
+
+This explanation is a mechanism, not a measurement. The ablations in
+\S\ref{sec:ablation} were run on FiNER only, which measures knowledge injection
+rather than transfer, so no condition in this paper directly manipulates the
+abstraction level of the induced rules and observes the effect on the challenge
+split. The account above is therefore constrained by the aggregate data---it must
+fit both the challenge-split gain and the timeout reduction---but it is not
+tested directly. \S\ref{sec:ablation-scale} states what would be required to test
+it.
+
+\subsection{What the Ablations Establish}
+\label{sec:ablation-scale}
+
+The three ablations support different strengths of claim, and it is worth
+separating them because an artefact-level fact, a single observation and a point
+estimate with an interval are different kinds of evidence.
+
+\paragraph{Observed in this run, not generalisable: the meta-level loop made no
+effective revision.}
+On AppWorld the meta-agent's round-2 \texttt{SKILL.md} is byte-identical to its
+round-1 output; on FiNER the fixed-skill arm and complete MCE froze the same
+artefact. Both are exact equalities rather than statistical inferences, but they
+cover a single revision opportunity, and the FiNER equality is partly guaranteed
+by the protocol, because the two arms share round~1 and selection keeps the
+incumbent on ties. The defensible claim is that no meta-level revision reached a
+tested artefact in this run. Whether the outer loop can operate at 14B over a
+longer horizon is untested here.
+
+\paragraph{Established at the artefact level, directional at the score level:
+incremental merge retains far more knowledge than whole rewrite.}
+The whole-rewrite playbook is 1{,}251 bytes against the complete system's
+10{,}882, so the collapse is a measured fact rather than an inference from a
+score: the update rule alone decides whether 88.5\% of the retained knowledge
+survives. What is \emph{not} established is the accuracy consequence, which is
+3 pp with an interval of $[-12.0,+5.0]$. The two claims should be kept apart,
+and we report them separately in \S\ref{sec:ablation}.
+
+\paragraph{Not supported: the Reflector is necessary.}
+The no-reflection condition \emph{improves} accuracy by 6 pp on its
+supplementary score, and by between 6 and 8 pp on any completion of its original
+run. The interval crosses zero, so nothing is established in either direction,
+but the point estimate is the opposite of what the three-role design predicts.
+The Reflector's contribution is therefore unestablished in this study, and a
+reader should treat the role decomposition as a modelling choice that the
+evidence does not adjudicate.
+
+\subsection{The Reflector's Contribution Is Not Established}
+
+The no-reflection result deserves separate discussion because it is the one
+finding that runs against the paper's own framing, and the temptation to explain
+it away should be resisted.
+
+Four readings are available, and the data distinguish between them only
+partially.
+
+\emph{Reflection may be unnecessary at this task difficulty.} FiNER is a
+single-turn decision over a fixed label space. The reflector's job is to
+generalise a failure into a reusable rule; when the failure is ``predicted tag
+$A$, correct tag $B$ on this entity'', the generalisation is nearly the identity
+map. Reading the gold answer and writing ``prefer $B$ over $A$ for this kind of
+entity'' is almost the whole of what reflection would have produced. On a task
+where failures are already self-explanatory, a separate abstraction stage adds
+cost without adding information.
+
+\emph{The comparison confounds removal with supervision.} Without the reflector,
+the curator sees the gold answer directly. That is a different information
+channel, not merely one fewer processing step. A design that removes the
+reflector while withholding the gold answer would isolate the role properly, and
+we did not run it.
+
+\emph{The stability claim does not hold up.} Two non-terminating outputs in one
+hundred are offered as evidence that reflection improves output stability. Both
+items are counted as wrong in the supplementary 66.0, and the original run's
+complete score is bounded below by the same 66, so the no-reflection arm scores
+higher however those two items are treated. Two occurrences out of a hundred
+cannot support a rate claim in any case: the interval around a 2\% rate at
+$n=100$ spans roughly $[0.2\%,7\%]$.
+
+\emph{The gain may be knowledge volume rather than the role change.} Without an
+abstraction stage the curator restates each training item more nearly verbatim,
+and the resulting playbook fills 99.7\% of the byte cap against 91\% for the
+complete system---roughly a kilobyte of additional injected knowledge. The
+whole-rewrite arm shows that volume is not the dominant factor in general, since
+23 of the 26 points of the baseline-to-ACE gain survive an 88.5\% reduction in
+bytes, but it does not exclude a volume contribution of a few points over so
+narrow a range of artefact sizes. Separating the two would need an arm that
+removes reflection while holding the byte count fixed, which we did not run.
+
+The honest summary is that our evidence does not show the Reflector helps and
+weakly suggests that, on a task with self-explanatory failures, it may not. That
+is a limitation of the role decomposition on easy-feedback tasks, not a refutation
+of ACE, whose motivating failures---an API that silently returns nothing, a
+pagination loop that terminates early---are exactly the kind that are not
+self-explanatory.
+
+\subsection{Two Confounded Causes}
+
+We are careful about attribution, because the design does not support a
+single-cause explanation. MCE's failure on the challenge split has at least two
+candidate causes.
+
+\begin{enumerate}
+  \item \textbf{Capacity.} A 14B model may be unable to sustain the meta-level
+        reasoning that dynamic, on-demand retrieval of rules would require.
+        Producing a static per-application document is what this design yields
+        when the available meta-reasoning is limited, and a stronger model might
+        instead emit a retrieval policy and general procedures.
+  \item \textbf{Data.} With twelve training tasks across four scenarios, a method
+        that rewrites globally has almost nothing to generalise from. Any global
+        rewrite of four applications will produce an artefact organised around
+        four applications, regardless of model capacity.
+\end{enumerate}
+
+The present experiments cannot separate these, because capacity and data were
+varied together by construction: there is one model and one training split.
+Distinguishing them would require either a larger model at fixed data or a larger
+training split at fixed model, neither of which was run. We flag the confound
+rather than resolving it by assertion; a single-cause claim would not be
+supported by the evidence.
+
+The distinction matters for how the result should be read. Under the capacity
+account, MCE is a sound idea that this model is too small to execute. Under the
+data account, MCE is structurally unsuited to small training sets and would fail
+even given a stronger model. The first reading is a limitation of our setup; the
+second is a limitation of the family of methods. Our data are consistent with
+both.
+
+\subsection{Volatility Beneath a Flat Mean}
+
+On the normal split ACE's TGC is exactly unchanged at 21/75, yet the paired
+analysis records $+5$ and $-5$: five tasks that previously failed now succeed, and
+five that previously succeeded now fail. A reader of the headline mean alone
+would conclude that ACE had no effect. The paired view shows substantial churn
+with zero net movement.
+
+This is not a statistical curiosity; it changes what can be claimed. A flat
+aggregate is compatible with three quite different realities: no change at all, a
+genuine improvement cancelled by unrelated regressions, or noise. Only the paired
+count distinguishes them, and it indicates the second. Any claim about robustness
+on this split must therefore be made at the scenario level, where SGC does move,
+rather than at the task level, where the movement cancels.
+
+The same caution applies to the timeout result. ACE lowers normal-split timeouts
+from 20 to 12 without gaining tasks. Those eight tasks stopped looping but still
+produced wrong answers, so the benefit is in \emph{efficiency}, not in
+\emph{correctness}. Efficiency is a legitimate benefit---a quarter of the timeout
+budget is a real resource---but reporting it as an accuracy gain would be wrong,
+and the conflation is easy to make when both numbers improve in the same table.
+
+\subsection{Selection Is Not Free}
+
+FiNER exhibits a dev/test inversion: the artefact with the highest dev score
+(MCE, 90\%) generalises worse than the one selected second (ACE, 80\% on dev,
+60\% on test). The baseline's own dev/test gap (55\% versus 34\%) suggests that
+the twenty-item dev set is not exchangeable with the hundred-item test set, and
+with twenty items the standard error of an accuracy estimate is roughly eleven
+percentage points. A ten-point dev gap between methods is therefore within noise,
+and selecting on dev alone is close to selecting at random among near-tied
+artefacts.
+
+This is a general hazard for RSI pipelines, which typically rely on a small
+validation split to gate version promotion. Two implications follow. The freeze
+gate needs enough items to be informative---twenty is marginal and one hundred is
+adequate for detecting effects of the size observed here. And dev and test should
+be reported separately even when only dev was used for selection, because the
+divergence between them is itself evidence about the reliability of the selection
+procedure.
+
+This is also why the protocol in \S\ref{sec:protocol} guarantees only that no
+test information leaks into selection, not that the selection is good. Leakage
+control and selection quality are separate problems, and solving the first does
+not solve the second.
+
+\subsection{Implications for Harness-Evolution Practice}
+
+Three practical lessons follow from the results, and they are more portable than
+the specific numbers.
+
+\paragraph{Impose a budget before measuring.} The 12{,}000-byte cap is what makes
+the comparison interpretable, because without it a method can appear better
+simply by spending more context. ACE reaches 91\% of the cap on FiNER, so the
+constraint is active rather than nominal.
+
+\paragraph{Prefer rules that carry a procedure.} A rule whose only content is an
+application's API cannot transfer; a rule that carries a procedure can, even when
+it names the application it was learned in. This is a constraint on the
+reflector's and curator's prompting, not on the solver, and it is the design
+difference that most plausibly accounts for ACE's challenge-split advantage.
+
+\paragraph{Separate efficiency from correctness when reporting.} Timeout
+reduction and accuracy improvement are different outcomes with different
+mechanisms, and they co-occur often enough that reporting them together invites
+misreading.
+
+\subsection{Limitations}
+
+\begin{itemize}
+  \item A single frozen model (Qwen3-14B). Whether the ordering of methods holds
+        at other scales is untested, and the capacity confound in
+        \S\ref{sec:discussion} cannot be resolved without a second model.
+  \item Small learning splits, especially AppWorld's twelve tasks. Absolute
+        numbers should not be read as estimates of what these methods achieve
+        with realistic training data.
+  \item Greedy decoding removes sampling variance but also removes the
+        exploration that repeated sampling would provide; a multi-sample variant
+        may behave differently, particularly for the timeout measure.
+  \item The ablation study was run on FiNER only, so it cannot test the transfer
+        mechanism; and on FiNER it is underpowered, with intervals wider than the
+        effects measured.
+  \item MCE was run for two iterations, which gives its meta-agent a single
+        revision opportunity. The observation that no meta-level revision reached
+        a tested artefact covers that one opportunity and does not show that the
+        outer loop cannot work at this model scale.
+  \item The no-reflection score of 66.0 is a supplementary figure that includes
+        a post-test fallback for two items without an original answer; the
+        original complete score is undefined and bounded to $[66,68]$.
+  \item The AppWorld results are directional rather than statistically
+        established; only the FiNER comparisons are significant.
+\end{itemize}

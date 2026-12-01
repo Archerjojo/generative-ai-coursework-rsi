@@ -1,0 +1,178 @@
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Problem Setting}
+
+Let $\mathcal{T}$ be a task drawn from an unknown distribution $\mathcal{D}$, let
+$M$ be a frozen language model, and let $h$ denote a harness: the system prompt,
+the set of available skills, the tool interface and the execution workflow. An
+episode produces a trajectory
+\begin{equation}
+  \tau \;=\; M(h, \mathcal{T}), \qquad r(\tau) \in [0,1],
+\end{equation}
+where $r$ is computed by the benchmark's own checker rather than by a learned
+judge. Harness evolution searches for $h^\ast$ that maximises the expected
+reward over $\mathcal{D}$ subject to a fixed inference budget, while $M$ is never
+modified.
+
+The reward is external to the model, which is what makes the loop meaningful.
+A checker-based reward cannot be talked around by the solver, whereas an
+LLM-as-judge reward can be; on FiNER the checker is exact string match against a
+gold tag, and on AppWorld it is the benchmark's own unit tests.
+
+\subsection{Controlled Base Configuration}
+
+To keep the comparison interpretable, all three systems share the following.
+
+\begin{itemize}
+  \item \textbf{Model.} Qwen3-14B \cite{yang2025qwen3}, executed locally in BF16
+        with a 40K-token context window.
+  \item \textbf{Decoding.} Greedy, $\text{temperature}=0$, thinking mode
+        disabled. This removes sampling variance as a confound: two runs of the
+        same harness on the same task produce the same trajectory, so any
+        observed difference between systems is attributable to the harness rather
+        than to the sampling draw.
+  \item \textbf{Knowledge budget.} A hard cap of 12{,}000 bytes on the external
+        knowledge base. Without this cap a method could buy accuracy with context
+        length rather than with better organisation, and the comparison would
+        measure spending rather than learning.
+\end{itemize}
+
+The 12{,}000-byte cap is binding in practice: ACE's frozen FiNER playbook is
+10{,}882 bytes, 91\% of the ceiling, and the no-reflection variant of
+\S\ref{sec:ablation} reaches 11{,}968 bytes, 99.7\% of it. The cap is therefore
+not a formality but an active constraint on what either method can retain.
+
+\subsection{Baseline}
+\label{sec:baseline}
+
+A single-role solver conditioned on an \emph{empty} knowledge base. It uses the
+benchmark's official task prompt and solves each task directly. The baseline
+serves two purposes. It anchors the percentage-point gains reported throughout,
+and it measures how much headroom the task actually offers. The second purpose
+matters more than it first appears: a task on which the baseline already scores
+above roughly 85\% has no discriminative power for a harness-evolution study,
+because there is almost nothing left for accumulated knowledge to add. A baseline
+near the floor, by contrast, means a large gain can be produced by any artefact
+that supplies the missing domain vocabulary at all, regardless of how well the
+artefact is organised. We report baseline scores prominently for this reason.
+
+\subsection{ACE: Incremental Playbook Evolution}
+\label{sec:ace}
+
+ACE \cite{zhang2025ace} separates three roles.
+
+\begin{enumerate}
+  \item A \textbf{solver} executes the task while conditioned on the current
+        playbook.
+  \item A \textbf{reflector} reads the resulting trajectory together with the
+        reward and extracts \emph{atomic} lessons: one behavioural rule per
+        failure, stated so that it is reusable outside the episode that produced
+        it. The atomisation is deliberate. A rule phrased as ``when the API
+        returned null on this call, guard the index'' is bound to one call site;
+        a rule phrased as ``verify return values before indexing into them'' is
+        not, and it is the latter that can survive transfer.
+  \item A \textbf{curator} merges each lesson into the playbook as an incremental
+        delta, filing it into the appropriate strategy section and checking it
+        against existing items to avoid duplicates.
+\end{enumerate}
+
+The defining property is that the playbook is never rewritten as a whole.
+Earlier entries survive unless explicitly contradicted, which is the mechanism
+ACE proposes against brevity bias and context collapse: a rule that is never
+summarised cannot be summarised away.
+
+Two operating modes are used, and the distinction matters for interpretation.
+
+\begin{itemize}
+  \item \textbf{ADD-only} (used on AppWorld, following the official ACE
+        protocol): the curator may only append. This is the conservative variant
+        and the one that most cleanly isolates the value of accumulation, since
+        no entry can ever be silently replaced.
+  \item \textbf{add/update/remove} (used on FiNER): the curator may also revise
+        or delete existing items. This allows the playbook to correct itself and
+        to stay under the byte cap, but it reintroduces a rewriting pathway
+        together with the associated risk.
+\end{itemize}
+
+That the two benchmarks used different modes is a property of the original
+protocols, not a choice made for this comparison; we treat it as a confound and
+return to it in \S\ref{sec:ablation}.
+
+\subsection{MCE: Meta-Level Context Engineering}
+\label{sec:mce}
+
+MCE is a two-level loop over three logical roles (solver, base agent,
+meta-agent).
+
+\begin{enumerate}
+  \item An \textbf{inner stage} traverses the entire training trajectory set in
+        batch and rewrites the rule base as a whole.
+  \item An \textbf{outer stage} (the meta-agent) edits the context-engineering
+        prompt, \texttt{SKILL.md}, that governs how the inner stage rewrites.
+\end{enumerate}
+
+Neither stage accumulates; both see the whole training set and emit a new
+artefact. Two consequences follow. The artefact can be internally consistent,
+because one pass can remove contradictions that incremental accumulation would
+leave in place. And the artefact has no memory of what it previously said, so
+anything dropped in one pass is not recoverable in the next.
+
+On a 14B model the observable outcome is a \emph{static} knowledge base organised
+by application, containing API pitfalls observed in the training split. This is
+the specific shape the design produces when the meta-level reasoning available is
+limited: rather than a mechanism that decides what to retrieve, the outer stage
+produces a fixed document indexed by the applications it saw.
+
+One further observation shapes how this arm should be read. Our protocol runs two
+iterations, which gives the outer stage exactly one opportunity to revise
+\texttt{SKILL.md}. On AppWorld it did not take it: given the round-1 history and
+the round-1 rule base, the meta-agent emitted a round-2 \texttt{SKILL.md}
+byte-identical to its round-1 output, and the artefact selected for testing is
+the round-1 one. In the runs reported here, therefore, \textbf{the MCE artefacts
+compared against ACE were produced without any effective meta-level revision},
+and the arm is best read as a single skill-guided global rewrite. This describes
+what happened in one two-iteration run on one model; it is not evidence that the
+outer loop cannot work at this scale, a point we return to in
+\S\ref{sec:ablation}.
+
+MCE nonetheless tests the global-rewriting philosophy directly, and our
+comparison against ACE is a test of ACE's claim rather than a comparison of
+unrelated systems.
+
+\subsection{Knowledge Artefact Format}
+
+Both methods emit a single plain-text artefact (\texttt{playbook.md} for ACE,
+\texttt{rules.md} for MCE) that is injected into the solver's context at task
+start. Keeping both plain text serves three purposes: the two artefacts become
+comparable in size, so the byte cap is a genuine common constraint; they are
+human-auditable, so the failure analysis in \S\ref{sec:discussion} can quote them
+directly; and they are diffable across versions, which makes the freeze audit
+possible.
+
+\subsection{Leakage Control and the Freeze Gate}
+\label{sec:protocol}
+
+Harness evolution is meaningful only if test performance is measured on
+knowledge the method has never seen. Our protocol enforces this structurally
+rather than by instruction.
+
+\begin{enumerate}
+  \item \textbf{Train} is the only split the learning stages may read.
+  \item \textbf{Dev} is used for version selection. The best-scoring artefact is
+        selected under a strict-best rule and then \emph{frozen}: no further
+        edits are permitted.
+  \item \textbf{Test} is evaluated exactly once, after freezing.
+\end{enumerate}
+
+A freeze records the artefact bytes alongside the selection decision, so every
+test number in this paper traces to one specific knowledge version. In addition,
+a containment check precedes each evaluation: no training trajectory whose gold
+answer reaches the learning stages may be used, and the rubric of any evaluation
+case is kept out of the solver's context entirely.
+
+The freeze gate does not eliminate the possibility that dev selection is
+unreliable. As \S\ref{sec:discussion} shows, with a twenty-item dev set the
+selection itself becomes close to a coin flip among near-tied artefacts. The
+protocol guarantees that no test information leaks into selection; it does not
+guarantee that the selection is good.

@@ -1,0 +1,98 @@
+%%
+%% 生成式人工智能技术大作业 —— 选题一：基于反馈的智能体自进化与递归自我改进
+%%
+%% 编译：latexmk -pdf main.tex
+%% 或：  pdflatex main && bibtex main && pdflatex main && pdflatex main
+%%
+%% 类文件来源：ACM acmart v2.16（acmart.cls 与 ACM-Reference-Format.bst 已随本目录提供）
+%% nonacm 选项：本课程作业并非向 ACM 投稿，nonacm 会去掉版权块与
+%%              "ACM Reference Format" 页脚，否则首页会印出占位 DOI。
+%%
+
+\documentclass[sigconf,nonacm]{acmart}
+
+\AtBeginDocument{%
+  \providecommand\BibTeX{{Bib\TeX}}}
+
+%% ---------- 宏包 ----------
+\usepackage{booktabs}   % 三线表
+\usepackage{graphicx}
+%% acmart 已经通过 newtxmath 定义了 \Bbbk，直接加载 amssymb 会报
+%% "Command \Bbbk already defined"。先解除定义即可。
+\let\Bbbk\relax
+\usepackage{amsmath,amssymb}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{url}
+
+%% ---------- 辅助命令 ----------
+%% 未完成标记：编译后在 PDF 中以红色显示，便于定稿前逐一清理。
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO:} #1\textbf{]}}}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  columns=fullflexible,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{gray!60},
+  keepspaces=true,
+}
+
+%% ---------- 元数据 ----------
+%% TODO: 填写真实标题。建议体现"冻结模型 + 演化 harness"这一核心设定。
+\title{Feedback-Driven Harness Evolution:\\ A Controlled Study of ACE and Meta-Level Context Engineering on FiNER and AppWorld}
+
+%% TODO: 按任务书要求，多人组队需注明每位成员的具体贡献（置于文末 Acks 或独立小节）
+\author{[Author One]}
+\affiliation{%
+  \institution{[Institution]}
+  \city{[City]}
+  \country{[Country]}}
+\email{[email@example.com]}
+
+\author{[Author Two]}
+\affiliation{%
+  \institution{[Institution]}
+  \city{[City]}
+  \country{[Country]}}
+\email{[email@example.com]}
+
+%% 关键词：CCS 概念在课程作业中非必需，补上更完整
+\keywords{recursive self-improvement, agent self-evolution, context engineering,
+  experience accumulation, code generation agents, benchmark generalization}
+
+\begin{document}
+
+\begin{abstract}
+%% TODO: 摘要控制在 150--200 词。
+%% 需覆盖：问题（智能体难以从经验中持续改进）→ 方法（冻结模型、演进外部知识）
+%% → 实验（Qwen3-14B，FiNER + AppWorld，Baseline/ACE/MCE 三方法）
+%% → 关键结论（FiNER 上 +26pp/+24pp 显著；AppWorld 上 ACE 在 SGC 与超时率上占优；
+%%   但同时如实说明合并 TGC 提升未达统计显著）→ 意义。
+\input{sections/00-abstract}
+\end{abstract}
+
+\maketitle
+
+\input{sections/01-introduction}
+\input{sections/02-related-work}
+\input{sections/03-methodology}
+\input{sections/04-experiments}
+\input{sections/05-discussion}
+\input{sections/06-conclusion}
+
+%% ---------- 致谢 / 贡献声明 ----------
+\begin{acks}
+%% TODO: 任务书要求多人组队须注明每位成员的具体贡献；并需说明 AI 工具使用范围
+%% （任务书"学术诚信声明"：允许使用生成式 AI 辅助编程、润色与排版，但须说明）。
+\end{acks}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\appendix
+\input{sections/07-appendix}
+
+\end{document}
