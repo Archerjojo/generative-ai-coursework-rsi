@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "experiments" / "rv_ace"))
 
 from rsi.ace import ACEConfig, ACEError, Bullet, Playbook  # noqa: E402
 from rsi.ace_appworld import REFLECTION_FIELDS  # noqa: E402
+from rsi.client import ProviderError  # noqa: E402
 from rv_ace import (RVACELearner, RVAddOnlyLearner, RVConfig, instance_numbers,  # noqa: E402
                     memorization_violations, summarize_decisions)
 from rv_stats import appworld_interval, finer_interval  # noqa: E402
@@ -65,6 +66,20 @@ class World:
 
     def replay(self, example, playbook):
         self.replays.append((example["id"], playbook.digest))
+        return {"score": solved(example, playbook), "prediction": "p"}
+
+
+class UnusableWorld(World):
+    """Replay raises ProviderError where the real solver caps out or fails to parse."""
+
+    def __init__(self, *, always=False):
+        super().__init__()
+        self.always, self.calls = always, 0
+
+    def replay(self, example, playbook):
+        self.calls += 1
+        if self.always or any(bullet.content for bullet in playbook.bullets):
+            raise ProviderError("Local response did not finish normally; saved response is not usable")
         return {"score": solved(example, playbook), "prediction": "p"}
 
 
@@ -277,6 +292,60 @@ def test_replay_scores_outside_unit_interval_are_rejected(tmp_path):
     assert not (tmp_path / "epoch_001" / "item_00000" / "rv_decision.json").exists()
 
 
+# ---------------------------------------------------------------- unverifiable transactions
+
+def test_unusable_replay_is_not_committed_and_is_cached(tmp_path):
+    """A replay with no usable response rejects the transaction instead of failing the item."""
+    examples = [item("a", needs="RULE_A")]
+    world = UnusableWorld()
+    first = finer_learner(tmp_path, ScriptedModel([reflection(), add("RULE_A")]), world).run(examples, "task")
+    assert first.playbook.bullets == ()
+    record = decision(tmp_path, 0)
+    assert (record["decision"], record["unverified_reason"]) == ("rejected_unverified", "replay_unavailable")
+    assert record["unverified"] == {"stage": "source_after", "error_class": "ProviderError"}
+    assert (record["source_score_before"], record["observations"]) == (0.0, {"a": 0.0})
+    assert outcome(tmp_path, 0)["outcome"] == "rejected_unverified"
+    saved = json.loads((tmp_path / "epoch_001" / "item_00000" / "record.json").read_text())
+    assert (saved["status"], saved["playbook"]["bullets"]) == ("complete", [])
+    assert summarize_decisions(tmp_path)["unverified"] == {"replay_unavailable": 1}
+    # The repair path re-executes the item; the unusable response is cached, not regenerated.
+    calls = world.calls
+    (tmp_path / "epoch_001" / "item_00000" / "record.json").unlink()
+    again = finer_learner(tmp_path, ScriptedModel([]), world).run(examples, "task", resume=True)
+    assert (again.playbook, decision(tmp_path, 0)) == (first.playbook, record)
+    assert world.calls == calls
+
+
+def test_unusable_source_replay_skips_the_curator(tmp_path):
+    """Without a measurement of the current playbook there is nothing to verify."""
+    world = UnusableWorld(always=True)
+    model = ScriptedModel([reflection()])
+    result = finer_learner(tmp_path, model, world).run([item("a", needs="RULE_A")], "task")
+    assert result.playbook.bullets == ()
+    record = decision(tmp_path, 0)
+    assert (record["unverified"]["stage"], record["source_score_before"], record["attempts"]) == (
+        "source_before", None, [])
+    assert record.get("curator_outcome") is None
+    assert len(model.requests) == 1  # only the Reflector; the Curator is never asked
+    assert summarize_decisions(tmp_path)["items_with_decisions"] == 1
+
+
+def test_invalid_curator_proposal_is_not_committed(tmp_path):
+    """Two proposals over the per-bullet 8,000-byte cap roll back instead of failing the item."""
+    world = World()
+    huge = add("x" * 9_000)
+    config = ACEConfig(epochs=1, max_curator_attempts=2)
+    result = finer_learner(tmp_path, ScriptedModel([reflection(), huge, huge]), world, config=config).run(
+        [item("a", needs="RULE_A")], "task")
+    assert result.playbook.bullets == ()
+    record = decision(tmp_path, 0)
+    assert (record["decision"], record["unverified_reason"], record["curator_outcome"]) == (
+        "rejected_unverified", "curator_output_invalid", "invalid_output")
+    assert (record["attempts"], record["observations"]) == ([], {"a": 0.0})
+    assert outcome(tmp_path, 0)["outcome"] == "rejected_unverified"
+    assert json.loads((tmp_path / "epoch_001" / "item_00000" / "record.json").read_text())["status"] == "complete"
+
+
 # ---------------------------------------------------------------- AppWorld ADD-only
 
 def view(query):
@@ -432,7 +501,85 @@ def test_finer_freeze_barrier_and_analysis_offline(tmp_path):
     assert "rv_random" in (tmp_path / "analysis.md").read_text(encoding="utf-8")
 
 
-def test_appworld_analysis_against_published_tasks_offline(tmp_path):
+def test_amendment_repair_and_audit_offline(tmp_path):
+    import run_finer
+    from rsi.io import digest as io_digest
+    plan = {"train_ids": [], "val_ids": [], "rv_base_config": {}, "arm_overrides": {},
+            "protocol": {"stage": "formal"}, "implementation_hashes": {},
+            "rv_hashes": {"rv_ace.py": "0" * 64, "run_finer.py": "1" * 64, "rv_stats.py": "2" * 64}}
+    _write(tmp_path / "plan.json", plan)
+    _write(tmp_path / "plan_digest.json", {"digest": io_digest(plan)})
+    run_finer.cmd_amend(tmp_path, "test reason")
+    amendment = json.loads((tmp_path / "amendment.json").read_text())
+    assert amendment["changed_files"] == ["run_finer.py", "rv_ace.py"]
+    assert run_finer.code_version(plan, amendment) == "amendment-1"
+    run_finer.cmd_amend(tmp_path, "test reason")  # idempotent while nothing else changed
+    empty, one = Playbook().digest, Playbook((Bullet("b000001", "rules", "RULE_A"),)).digest
+    for name in ("rv_ace", "rv_no_filter"):
+        _write(tmp_path / "arms" / name / "experiment.json", {
+            "plan_digest": io_digest(plan), "protocol": {"stage": "formal"}, "arm": name,
+            "rv_ace_sha256": "0" * 64})
+    clean = tmp_path / "arms" / "rv_ace" / "learning" / "epoch_001"
+    for index in range(2):
+        _write(clean / f"item_{index:05d}" / "record.json",
+               {"before_digest": empty, "status": "complete", "playbook": {"bullets": [], "next_id": 1}})
+        _write(clean / f"item_{index:05d}" / "rv_decision.json",
+               {"decision": "rejected_verification", "committed_digest": empty, "observations": {"a": 0.0}})
+    learning = tmp_path / "arms" / "rv_no_filter" / "learning" / "epoch_001"
+    _write(learning / "item_00000" / "record.json",
+           {"before_digest": empty, "status": "failed", "error": "ProviderError",
+            "playbook": {"bullets": [], "next_id": 1}})
+    _write(learning / "item_00001" / "record.json",
+           {"before_digest": empty, "status": "complete", "playbook": {"bullets": [], "next_id": 1}})
+    _write(learning / "item_00001" / "rv_decision.json",
+           {"decision": "rejected_unverified", "committed_digest": empty,
+            "unverified_reason": "replay_unavailable", "unverified": {"stage": "regression:b"},
+            "observations": {"b": 1.0}})
+    with pytest.raises(SystemExit):
+        run_finer.cmd_audit(tmp_path)  # a failed record blocks the audit until it is repaired
+    assert not (learning / "item_00000" / "record.superseded_amendment-1.json").exists()
+    rows = run_finer.rename_failed_records(learning.parent, "amendment-1")
+    assert [row["item"] for row in rows] == ["epoch_001/item_00000"]
+    assert (learning / "item_00000" / "record.superseded_amendment-1.json").exists()
+    assert not (learning / "item_00000" / "record.json").exists()
+    log = json.loads((learning.parent.parent / "retry_failed.json").read_text())  # alongside result.json
+    assert log["runs"][0]["records"][0]["error"] == "ProviderError"
+    run_finer.cmd_audit(tmp_path)
+    audit = json.loads((tmp_path / "audit.json").read_text())
+    by_arm = {row["arm"]: row for row in audit["arms"]}
+    assert audit["pass"] is True
+    assert by_arm["rv_ace"]["same_rule_path_as_pre_registered"] is True
+    assert (by_arm["rv_no_filter"]["failed_records"], by_arm["rv_no_filter"]["superseded_records"]) == (0, 1)
+    assert by_arm["rv_no_filter"]["decisions"] == {"rejected_unverified": 1}
+    assert by_arm["rv_no_filter"]["same_rule_path_as_pre_registered"] is False
+    # A failure whose successor expects a different playbook cannot be repaired this way.
+    _write(learning / "item_00002" / "record.json",
+           {"before_digest": empty, "status": "failed", "playbook": {"bullets": [], "next_id": 1}})
+    _write(learning / "item_00003" / "record.json",
+           {"before_digest": one, "status": "complete",
+            "playbook": {"bullets": [{"id": "b000001", "section": "rules", "content": "RULE_A",
+                                      "helpful": 0, "harmful": 0, "neutral": 0}], "next_id": 2}})
+    with pytest.raises(SystemExit):
+        run_finer.rename_failed_records(learning.parent, "amendment-1")
+    assert (learning / "item_00002" / "record.json").exists()
+
+
+def test_adopt_amendment_touches_only_the_code_hash(tmp_path):
+    import run_finer
+    from rsi.io import digest as io_digest
+    plan = {"rv_hashes": {"rv_ace.py": "0" * 64}}
+    amendment = {"id": "amendment-1", "after": {"rv_ace.py": "a" * 64}}
+    identity = {"plan_digest": io_digest(plan), "arm": "rv_no_filter", "protocol": {"stage": "formal"},
+                "rv_ace_sha256": "0" * 64}
+    ws = tmp_path / "arms" / "rv_no_filter"
+    _write(ws / "experiment.json", identity)
+    stored = run_finer.adopt_amendment(ws, plan, amendment, identity)
+    assert stored["rv_ace_sha256"] == "a" * 64
+    assert stored["amendments"][0]["rv_ace_sha256_before"] == "0" * 64
+    assert json.loads((ws / "experiment.json").read_text()) == stored
+    assert run_finer.adopt_amendment(ws, plan, amendment, identity) == stored  # applied once
+    with pytest.raises(SystemExit):
+        run_finer.adopt_amendment(ws, plan, amendment, dict(identity, protocol={"stage": "pilot"}))
     import csv
     import run_appworld
     repo_plan = json.loads(run_appworld.REPO_PLAN.read_text(encoding="utf-8"))

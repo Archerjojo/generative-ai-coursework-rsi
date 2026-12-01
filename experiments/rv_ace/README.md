@@ -1,6 +1,6 @@
 # RV-ACE：回放验证的增量上下文演化（方案与运行指南）
 
-> 状态：代码与单元测试已完成（阶段 0），**尚未在 GPU 上运行**。
+> 状态：阶段 0、1 已完成；阶段 2 五臂训练中，`rv_no_filter` 有 3 项训练题失败，按修订 1 修复（见 `AMENDMENT-1.md`）。预登记的参数一个都没有改动。
 > 本文件是预先登记的方案：假设、参数、分析方式都在运行前写定。运行中如需改动任何参数，先停下来沟通，不要自行调整。
 
 ## 1. 一句话
@@ -41,8 +41,13 @@ ACE 的 Curator 每写出一次规则更新，**先在训练集上用确定性�
    - AppWorld（`after_only`）：只在 P′ 下回放，要求不低于最近一次观测值。这是近似，会偏向误拒，换来每次更新只多 k 条整轨迹。
    - “最近一次观测”从磁盘上的逐题记录重建，断点续跑与一次跑完的判定完全相同。
 6. **重试**（只在 FiNER 上，最多 1 次）：把验证结果交给 Curator，包括拒绝原因（防记忆 / 源题未改善 / 回归）、源题前后得分、P′ 下源题的预测、被破坏的回归题数量，以及违规规则 id。全部是训练集信息。Curator 从原 P 重新给出操作，再走第 3～5 步。重试输出无效或超容量，按拒绝处理。
-7. **提交或回滚**：通过则 P ← P′；否则 P 不变，计数器变化一并回滚（与 ACE 的容量拒绝相同的原子语义）。
-8. **轮末选优**：与 ACE 完全相同，验证集标量分加 `strict-best`。
+7. **验证不可得时不提交**：下列两种情况都记作 `rejected_unverified`，P 保持不变，同样整笔回滚。
+   - 回放拿不到可用结果：求解器一直循环到输出上限（`finish_reason="length"`），或答案解析器拒绝该响应。这类回放在 `learning/rv_replay/` 里标为不可用并缓存，续跑时不再重复调用。
+   - Curator 的两次有界尝试都给出无效提案（`Invalid bullet content`、输出无法解析等）。这一类发生在还没有任何候选可检验的时候，因此不重试。
+
+   上游 ACE 把这两种情况都记为该题失败（`status=failed`），并且续跑时不会重试失败记录，因此一个坏样本就会让整个臂无法冻结。RV-ACE 的规则是“只有被验证过的更新才会被提交”，不可验证的更新同样不提交，于是提级为“这一题没有更新”，而不是“这一次运行失败”。
+8. **提交或回滚**：通过则 P ← P′；否则 P 不变，计数器变化一并回滚（与 ACE 的容量拒绝相同的原子语义）。
+9. **轮末选优**：与 ACE 完全相同，验证集标量分加 `strict-best`。
 
 ### 3.2 参数（运行前固定）
 
@@ -160,7 +165,7 @@ mkdir -p data && ln -s "$ROOT40K/data/finer" data/finer
 ### 阶段 0：离线测试（不需要 GPU）
 
 ```bash
-PYTHONPATH=src $PY -m pytest tests/test_rv_ace.py -q      # 应为 23 passed
+PYTHONPATH=src $PY -m pytest tests/test_rv_ace.py -q      # 应为 27 passed
 ```
 
 ### 阶段 1：FiNER 预登记、确定性自检、试跑 `rv_ace`
@@ -228,6 +233,30 @@ $PY experiments/rv_ace/run_finer.py analyze --study $S     # 生成 analysis.jso
 
 `register-old` 会打印 MCE 和 `mce_fixed_skill` 选中的 `best_iteration`，论文 §4.7 正需要这个数，请一并发回。
 
+### 补充：个别题目失败后的修复（修订 1）
+
+修订前的代码在两种情况下把一道训练题记成 `status=failed`（见 3.1 第 7 步）：回放拿不到可用结果，或者 Curator 的有界尝试全部给出无效提案。失败记录会阻止 `freeze`，而 `--resume` 不会重试失败记录，解码又是确定性的，所以重跑同一个臂只会重现同样的失败。处理办法是**记录一次修订，再用修订版代码补跑失败的那几道题**，而不是改参数重跑整个臂。
+
+```bash
+$PY experiments/rv_ace/run_finer.py status --study $S   # 先看哪些臂被打断、哪些题失败
+
+# 1. 记录修订：plan.json 保持不变，修订内容写在 amendment.json
+$PY experiments/rv_ace/run_finer.py amend --study $S
+
+# 2. 只重跑有失败记录的臂；其余臂不受影响，不需要重跑
+$PY experiments/rv_ace/run_finer.py learn --study $S --arm rv_no_filter \
+    --base-url http://127.0.0.1:8768/v1 --retry-failed
+
+# 3. 审计：确认哪些臂的规则路径与预登记完全一致
+$PY experiments/rv_ace/run_finer.py audit --study $S
+$PY experiments/rv_ace/run_finer.py freeze --study $S
+```
+
+- `amend` 在 `all_frozen.json` 存在之后拒绝执行；重复执行是幂等的，只有 `created_utc` 会变。
+- `--retry-failed` 只把失败/中断记录改名为 `record.superseded_<修订号>.json`，逐题反馈缓存与回放缓存都不动，然后从原处续跑。它要求失败记录没有改动过 playbook、且下一条记录期望同一个摘要，否则拒绝（那种情况只能用 `--fresh` 把整个臂移到 `arms_retired/` 从头训练）。
+- 修好的那几道题的观测值与一次干净跑完的结局等价，但**它们之后已经提交的题目保留原来的判定**：`audit.json` 里这些臂的 `same_rule_path_as_pre_registered` 为 `false`，论文中要如实说明。要得到完全单版本的产物，就用 `--fresh`。
+- `audit` 的判据：没有未修复的失败记录、playbook 链连续、每条记录都有 `rv_decision.json` 且提交摘要与记录一致、`rejected_unverified` 都写了原因；通过时 `audit.json` 的 `pass` 为 `true`。四个在修订前正常跑完的臂应显示 `same_rule_path_as_pre_registered: true`——修订版只替换了原先会产生失败记录的分支，因此这些臂的判定不可能改变。
+
 ### 阶段 3：AppWorld
 
 是否进入阶段 3，**只看阶段 1 的训练与验证信号决定，不看 FiNER 测试结果**，避免选择性报告。
@@ -269,7 +298,8 @@ cd runs/rv_ace_appworld_v1 && tar czf ../../rv_ace_appworld_results.tgz \
 | `rv_stats.py` | 与论文一致的两种配对 bootstrap |
 | `run_finer.py` | FiNER 全流程：预登记、自检、训练、冻结屏障、旧产物登记、评测、分析 |
 | `run_appworld.py` | AppWorld 阶段一训练与冻结；阶段二复用原编排脚本的分片评测与合并 |
-| `../../tests/test_rv_ace.py` | 23 条离线测试，使用确定性伪模型，0 次网络请求 |
+| `../../tests/test_rv_ace.py` | 27 条离线测试，使用确定性伪模型，0 次网络请求；含修订与修复路径 |
+| `AMENDMENT-1.md` | 修订 1 的正式记录（原因、改动、不变的部分、修复步骤） |
 
 - **代码放在 `experiments/rv_ace/`，不放进 `src/rsi/`**：`rsi.runner.implementation_hashes()` 会哈希 `src/rsi/*.py`，在那里加文件会改变已登记正式研究的实现身份，导致它的 `verify` 失败。新代码只继承现有类、不修改它们，有一条测试专门检查这一点。
 - 每笔事务写一份 `rv_decision.json`，内容包括：源题前后得分、回归题 id 与结果、防记忆命中、每次尝试的拒绝原因、最终判定、回放与主 rollout 得分是否一致。被拒绝的事务会把 `update_outcome.json` 改写为 `rejected_verification` / `rejected_random`，并保留 Curator 提案的摘要。

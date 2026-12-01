@@ -95,6 +95,35 @@ def load_plan(study: Path) -> dict[str, Any]:
     return plan
 
 
+AMENDMENT_SCHEMA = "rv-ace-finer-amendment-v1"
+DEFAULT_AMENDMENT_REASON = (
+    "rv_no_filter could not finish: one regression replay returned an unusable solver response, and "
+    "two Curator proposals exceeded the per-bullet 8,000-byte limit after the playbook collapsed to a "
+    "single 7,933-byte rule. Both aborted the item, and a failed record is never retried on resume.")
+
+
+def load_amendment(study: Path, plan: dict[str, Any]) -> dict[str, Any] | None:
+    """The recorded amendment, when the code has moved past the pre-registration."""
+    path = study / "amendment.json"
+    if not path.exists():
+        return None
+    amendment = read_json(path)
+    if (amendment.get("schema") != AMENDMENT_SCHEMA
+            or amendment.get("plan_digest") != digest(plan)
+            or amendment.get("after", {}).get("rv_ace.py") != sha256_file(HERE / "rv_ace.py")):
+        raise SystemExit("amendment.json does not authorise the current plan and code")
+    return amendment
+
+
+def code_version(plan: dict[str, Any], amendment: dict[str, Any] | None) -> str | None:
+    """None for the pre-registered code, else the amendment id."""
+    if sha256_file(HERE / "rv_ace.py") == plan["rv_hashes"]["rv_ace.py"]:
+        return None
+    if amendment is not None:
+        return amendment["id"]
+    raise SystemExit("rv_ace.py changed since pre-registration; record `amend` first")
+
+
 def derive_test_ext(shuffled_train: list, shuffled_val: list, train_limit: int, val_limit: int,
                     blocked_fingerprints: Iterable[str], test_fingerprints: Iterable[str]):
     """Unused items after the formal seeded-shuffle selection, minus anything seen.
@@ -278,9 +307,136 @@ def selfcheck_summary(study: Path) -> dict[str, Any] | None:
             if len(outputs) > 1 else None}
 
 
+# ---------------------------------------------------------------- amendment
+
+def cmd_amend(study: Path, reason: str) -> None:
+    """Record a code amendment. plan.json itself is never replaced."""
+    plan = load_plan(study)
+    if (study / "all_frozen.json").exists():
+        raise SystemExit("The test barrier is already written; the code cannot change now")
+    after = {"rv_ace.py": sha256_file(HERE / "rv_ace.py"),
+             "run_finer.py": sha256_file(HERE / "run_finer.py")}
+    changed = sorted(name for name, value in after.items() if plan["rv_hashes"].get(name) != value)
+    if not changed:
+        print(json.dumps({"amendment": None, "reason": "the code still matches the pre-registration"}))
+        return
+    record = {
+        "schema": AMENDMENT_SCHEMA, "id": "amendment-1", "created_utc": now(),
+        "plan_digest": digest(plan), "changed_files": changed, "reason": reason,
+        "before": {name: plan["rv_hashes"].get(name) for name in after}, "after": after,
+        "rule_change": ("A transaction that cannot be verified is not committed: an unusable replay "
+                        "response, or a Curator proposal that exhausts its bounded attempts, becomes "
+                        "rejected_unverified and the playbook is rolled back."),
+        "unchanged_behaviour": ("Only two exception paths changed, and both previously ended the item "
+                                "with status=failed. An arm whose records are all complete never "
+                                "entered them, so its decisions and artefact are unchanged; `audit` "
+                                "checks this mechanically."),
+        "repair": ("learn --retry-failed re-executes only the records with status=failed or stopped; "
+                   "learn --fresh moves the arm aside and retrains it under the amended code"),
+    }
+    path = study / "amendment.json"
+    if path.exists():
+        existing = read_json(path)
+        if ({k: v for k, v in existing.items() if k != "created_utc"}
+                != {k: v for k, v in record.items() if k != "created_utc"}):
+            raise SystemExit("Another amendment is already recorded; amendments are never replaced")
+    else:
+        atomic_json(path, record)
+    print(json.dumps(read_json(path), indent=2))
+
+
+# ---------------------------------------------------------------- repair helpers
+
+def retire_arm(study: Path, ws: Path, arm: str) -> None:
+    """Move an existing arm aside. Nothing is deleted."""
+    if not ws.exists():
+        return
+    if study.resolve() not in ws.resolve().parents:
+        raise SystemExit("Refusing to move an arm directory that is not inside the study")
+    retired = study / "arms_retired" / f"{arm}_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
+    if retired.exists():
+        raise SystemExit(f"{retired} already exists; wait a second and retry")
+    retired.parent.mkdir(parents=True, exist_ok=True)
+    ws.rename(retired)
+    print(json.dumps({"arm": arm, "retired_to": str(retired)}), flush=True)
+
+
+def adopt_amendment(ws: Path, plan: dict[str, Any], amendment: dict[str, Any],
+                    identity: dict[str, Any]) -> dict[str, Any]:
+    """Let an arm finish under the amended code, recording exactly what changed.
+
+    Only the code hash and the amendment log may differ from the locked
+    identity; if the plan, protocol, config or data moved, the repair is
+    refused rather than papered over.
+    """
+    path = ws / "experiment.json"
+    if not path.exists():
+        raise SystemExit("--retry-failed needs an existing arm to repair")
+    stored = read_json(path)
+
+    def stable(value: Mapping[str, Any]) -> dict[str, Any]:
+        return {k: v for k, v in value.items() if k not in {"rv_ace_sha256", "amendments"}}
+
+    if stable(stored) != stable(identity):
+        raise SystemExit("The locked identity differs from this plan/config/data; refusing to repair")
+    if [m for m in stored.get("amendments", []) if m.get("id") == amendment["id"]]:
+        return stored
+    if stored.get("rv_ace_sha256") != plan["rv_hashes"]["rv_ace.py"]:
+        raise SystemExit("This arm is not on the pre-registered code; refusing to amend it")
+    migrated = dict(stored, rv_ace_sha256=amendment["after"]["rv_ace.py"],
+                    amendments=[*stored.get("amendments", []), {
+                        "id": amendment["id"], "utc": now(),
+                        "rv_ace_sha256_before": stored["rv_ace_sha256"],
+                        "rv_ace_sha256_after": amendment["after"]["rv_ace.py"],
+                        "scope": "records with status=failed or stopped"}])
+    atomic_json(path, migrated)
+    print(json.dumps({"amended_identity": str(path), "amendment": amendment["id"]}), flush=True)
+    return migrated
+
+
+def rename_failed_records(learning: Path, amendment_id: str) -> list[dict[str, Any]]:
+    """Move failed records aside so ACE executes those items again.
+
+    A cheap repair is only sound if a failed record never changed the playbook:
+    every later record must still expect the same digest. Anything else is
+    refused, and the old record is kept next to the item as evidence.
+    """
+    from rsi.ace import Playbook
+    materialised: list[tuple[Path, dict[str, Any]]] = []
+    for epoch in sorted(learning.glob("epoch_*")):
+        for item in sorted(epoch.glob("item_*")):
+            if (item / "record.json").exists():
+                materialised.append((item, read_json(item / "record.json")))
+    rows = []
+    for position, (item, record) in enumerate(materialised):
+        if record.get("status") not in {"failed", "stopped"}:
+            continue
+        before = record["before_digest"]
+        if Playbook.from_dict(record["playbook"]).digest != before:
+            raise SystemExit(f"{item}: a failed record moved the playbook; the repair is unsafe")
+        if position + 1 < len(materialised):
+            if materialised[position + 1][1]["before_digest"] != before:
+                raise SystemExit(f"{item}: a later record expects another playbook; the repair is unsafe")
+        backup = item / f"record.superseded_{amendment_id}.json"
+        if backup.exists():
+            raise SystemExit(f"{item}: this failed record was already superseded")
+        rows.append({"item": f"{item.parent.name}/{item.name}", "status": record["status"],
+                     "error": record.get("error"), "before_digest": before,
+                     "record_sha256": sha256_file(item / "record.json")})
+        (item / "record.json").rename(backup)
+    if rows:
+        log = learning.parent / "retry_failed.json"
+        history = read_json(log)["runs"] if log.exists() else []
+        atomic_json(log, {"runs": [*history, {
+            "utc": now(), "amendment": amendment_id, "records": rows,
+            "rv_ace_sha256": sha256_file(HERE / "rv_ace.py")}]})
+    return rows
+
+
 # ---------------------------------------------------------------- learn
 
-def cmd_learn(study: Path, arm: str, base_url: str | None, resume: bool) -> None:
+def cmd_learn(study: Path, arm: str, base_url: str | None, resume: bool, *,
+              retry_failed: bool = False, fresh: bool = False) -> None:
     from rsi.ace import ACEConfig, ACEStop
     from rsi.client import BudgetExceeded
     from rsi.local_runner import LocalExperiment, make_local_client
@@ -289,12 +445,14 @@ def cmd_learn(study: Path, arm: str, base_url: str | None, resume: bool) -> None
     from rv_ace import RVACELearner, RVConfig, summarize_decisions
 
     plan = load_plan(study)
+    amendment = load_amendment(study, plan)
     if (study / "all_frozen.json").exists():
         raise SystemExit("The test barrier is already written; no further learning is allowed")
     if _implementation_hashes() != plan["implementation_hashes"]:
         raise SystemExit("src/rsi changed since pre-registration")
-    if sha256_file(HERE / "rv_ace.py") != plan["rv_hashes"]["rv_ace.py"]:
-        raise SystemExit("rv_ace.py changed since pre-registration")
+    version = code_version(plan, amendment)
+    if retry_failed and fresh:
+        raise SystemExit("--retry-failed and --fresh are different repairs; pick one")
     overrides = dict(plan["arm_overrides"][arm])
     if arm == "rv_random":
         reference = study / "arms" / "rv_ace" / "result.json"
@@ -307,6 +465,8 @@ def cmd_learn(study: Path, arm: str, base_url: str | None, resume: bool) -> None
     rv_config = RVConfig(**{**plan["rv_base_config"], **overrides})
     protocol = {**plan["protocol"], "method": arm}
     ws = study / "arms" / arm
+    if fresh:
+        retire_arm(study, ws, arm)
     ws.mkdir(parents=True, exist_ok=True)
     client = make_local_client(make_provider(study, ws, base_url, "usage.sqlite3"), protocol)
     exp = LocalExperiment(protocol, client, ws)
@@ -317,8 +477,13 @@ def cmd_learn(study: Path, arm: str, base_url: str | None, resume: bool) -> None
                 "protocol": protocol, "rv_config": asdict(rv_config),
                 "provider": {k: v for k, v in asdict(client.config).items() if k != "base_url"},
                 "source": exp.source, "implementation_hashes": plan["implementation_hashes"],
-                "rv_ace_sha256": plan["rv_hashes"]["rv_ace.py"],
+                "rv_ace_sha256": sha256_file(HERE / "rv_ace.py"),
                 "train_ids": train_ids, "val_ids": val_ids}
+    if retry_failed:
+        if version is None:
+            raise SystemExit("--retry-failed needs a recorded amendment")
+        resume = True
+        identity = adopt_amendment(ws, plan, amendment, identity)
     lock_run(ws, identity, resume=resume)
     if (ws / "result.json").exists() and read_json(ws / "result.json").get("status") == "complete":
         print(json.dumps({"arm": arm, "status": "already complete"}))
@@ -349,6 +514,9 @@ def cmd_learn(study: Path, arm: str, base_url: str | None, resume: bool) -> None
                   max_llm_calls=protocol["max_learning_calls"], max_playbook_bytes=exp.context_bytes,
                   capacity_policy=protocol["capacity_policy"]),
         complete, generate, validate, ws / "learning", rv_config=rv_config, replay=replay)
+    if retry_failed:
+        repaired = rename_failed_records(ws / "learning", amendment["id"])
+        print(json.dumps({"arm": arm, "retry_failed": repaired}, indent=2), flush=True)
     started = time.monotonic()
     try:
         learned = learner.run(exp.train_dicts(), task_spec=TASK_SPEC, resume=resume)
@@ -364,6 +532,7 @@ def cmd_learn(study: Path, arm: str, base_url: str | None, resume: bool) -> None
               "capacity_policy": protocol["capacity_policy"],
               "item_capacity_rejections": sum(r.get("item_capacity_rejections", 0) for r in learned.history),
               "rv_config": asdict(rv_config), "rv_summary": summarize_decisions(ws / "learning"),
+              "code_version": version, "amendment": (amendment or {}).get("id"),
               "bullets": len(learned.playbook.bullets),
               "rendered_bytes": len(learned.playbook.render().encode("utf-8")),
               "llm_calls": learned.llm_calls, "generator_calls": learned.generator_calls,
@@ -374,6 +543,88 @@ def cmd_learn(study: Path, arm: str, base_url: str | None, resume: bool) -> None
                                              "rendered_bytes", "rv_summary")}, indent=2))
     if not good:
         raise SystemExit(f"{arm} ended with status=interrupted ({learned.stop_reason}); do not freeze")
+
+
+# ---------------------------------------------------------------- audit
+
+def _item_records(learning: Path) -> list[tuple[str, dict[str, Any]]]:
+    rows = []
+    for epoch in sorted(learning.glob("epoch_*")):
+        for item in sorted(epoch.glob("item_*")):
+            if (item / "record.json").exists():
+                rows.append((f"{epoch.name}/{item.name}", read_json(item / "record.json")))
+    return rows
+
+
+def cmd_audit(study: Path) -> None:
+    """Show which arms the amendment could have touched, and why that is sound.
+
+    The amended branches are entered only from exceptions that upstream ACE
+    turns into ``status=failed``. An arm without such records therefore never
+    reached them, so its decisions and artefact must be identical; the audit
+    reports the evidence for that instead of asserting it. It also re-checks
+    that every record chains to the previous playbook and that every decision
+    committed exactly the playbook the record holds.
+    """
+    from rsi.ace import Playbook
+    from rv_ace import UNAVAILABLE_REASONS
+    plan = load_plan(study)
+    amendment = load_amendment(study, plan)
+    rows, problems = [], []
+    for arm in RV_ARMS:
+        ws, learning = study / "arms" / arm, study / "arms" / arm / "learning"
+        if not (ws / "experiment.json").exists():
+            rows.append({"arm": arm, "state": "not_started"})
+            continue
+        identity = read_json(ws / "experiment.json")
+        result = read_json(ws / "result.json") if (ws / "result.json").exists() else None
+        records = _item_records(learning) if learning.exists() else []
+        failed = [name for name, record in records if record.get("status") in {"failed", "stopped"}]
+        superseded = sorted(str(path.relative_to(learning))
+                            for path in learning.glob("epoch_*/item_*/record.superseded_*.json"))
+        expect, chain_ok = None, True
+        decisions: dict[str, int] = {}
+        unverified = []
+        for name, record in records:
+            if expect is not None and record.get("before_digest") != expect:
+                chain_ok = False
+                problems.append(f"{arm}/{name}: playbook chain broken before this record")
+            committed = Playbook.from_dict(record["playbook"])
+            expect = committed.digest
+            path = learning / name / "rv_decision.json"
+            if not path.exists():
+                problems.append(f"{arm}/{name}: no rv_decision.json")
+                continue
+            decision = read_json(path)
+            kind = decision.get("decision")
+            decisions[kind] = decisions.get(kind, 0) + 1
+            if decision.get("committed_digest") != committed.digest:
+                problems.append(f"{arm}/{name}: committed playbook differs from the record")
+            if record.get("status") in {"failed", "stopped"}:
+                problems.append(f"{arm}/{name}: status={record['status']} (the item never completed)")
+            if kind == "rejected_unverified":
+                reason = decision.get("unverified_reason")
+                if reason not in UNAVAILABLE_REASONS:
+                    problems.append(f"{arm}/{name}: unverified without a recorded reason")
+                unverified.append({"item": name, "reason": reason})
+        versions = sorted({m["id"] for m in identity.get("amendments", [])})
+        # 与预登记规则同路的证据：没有失败记录、没有被替换过的记录、没有采纳修订，
+        # 也没有只有修订版才会产生的判定。
+        same_path = not failed and not superseded and not versions and not decisions.get("rejected_unverified")
+        rows.append({"arm": arm, "state": (result or {}).get("status"),
+                     "items_with_records": len(records), "failed_records": len(failed),
+                     "superseded_records": len(superseded), "amended_runs": versions,
+                     "on_pre_registered_code": identity.get("rv_ace_sha256") == plan["rv_hashes"]["rv_ace.py"],
+                     "playbook_chain_consistent": chain_ok, "decisions": decisions,
+                     "unverified": unverified,
+                     "same_rule_path_as_pre_registered": same_path})
+    report = {"utc": now(), "plan_digest": digest(plan), "amendment": (amendment or {}).get("id"),
+              "current_rv_ace_sha256": sha256_file(HERE / "rv_ace.py"), "arms": rows,
+              "problems": problems, "pass": not problems}
+    atomic_json(study / "audit.json", report)
+    print(json.dumps(report, indent=2))
+    if problems:
+        raise SystemExit("Audit FAILED: see problems above")
 
 
 # ---------------------------------------------------------------- status
@@ -388,9 +639,11 @@ def cmd_status(study: Path) -> None:
             arms[arm] = {"state": "not_started"}
             continue
         result = read_json(ws / "result.json") if (ws / "result.json").exists() else None
+        identity = read_json(ws / "experiment.json")
         summary = (result or {}).get("rv_summary") or (
             summarize_decisions(ws / "learning") if (ws / "learning").exists() else None)
         arms[arm] = {"state": result["status"] if result else "running_or_interrupted",
+                     "code_version": [m["id"] for m in identity.get("amendments", [])] or "pre-registered",
                      "val_score": (result or {}).get("score"), "best_epoch": (result or {}).get("best_epoch"),
                      "bullets": (result or {}).get("bullets"),
                      "rendered_bytes": (result or {}).get("rendered_bytes"),
@@ -656,14 +909,15 @@ def _markdown(analysis: dict[str, Any]) -> str:
                      f"{row['delta_pp']:+.1f} | [{row['ci_low_pp']:+.1f}, {row['ci_high_pp']:+.1f}] | "
                      f"+{row['improved']}/−{row['regressed']} |")
     lines += ["", "## Training-side summary (RV arms)", "",
-              "| Arm | val | epoch | bullets | bytes | gated | accepted | rate | retries | replay calls |",
-              "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+              "| Arm | val | epoch | bullets | bytes | gated | accepted | rate | retries | unverified | replay calls |",
+              "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for arm, row in analysis["training"].items():
         summary = row.get("rv_summary") or {}
+        unverified = sum((summary.get("unverified") or {}).values())
         lines.append(f"| {arm} | {_pct(row['score'])} | {row['best_epoch']} | "
                      f"{row['bullets']} | {row['rendered_bytes']} | {summary.get('gated_proposals')} | "
                      f"{summary.get('decisions', {}).get('accepted')} | {_pct(summary.get('acceptance_rate'))} | "
-                     f"{summary.get('retries_used')} | {summary.get('replay_calls')} |")
+                     f"{summary.get('retries_used')} | {unverified} | {summary.get('replay_calls')} |")
     if analysis["old_arm_agreement"]:
         lines += ["", "## Re-evaluated old arms vs published test scores", "",
                   "| Arm | published | re-evaluated | identical items |", "| --- | ---: | ---: | --- |"]
@@ -691,6 +945,15 @@ def main() -> None:
     p.add_argument("--arm", choices=RV_ARMS, required=True)
     p.add_argument("--base-url")
     p.add_argument("--resume", action="store_true")
+    p.add_argument("--retry-failed", action="store_true",
+                   help="re-execute only the records that failed, under a recorded amendment")
+    p.add_argument("--fresh", action="store_true",
+                   help="move the arm aside and retrain it from scratch")
+    p = sub.add_parser("amend")
+    p.add_argument("--study", type=Path, required=True)
+    p.add_argument("--reason", default=DEFAULT_AMENDMENT_REASON)
+    p = sub.add_parser("audit")
+    p.add_argument("--study", type=Path, required=True)
     p = sub.add_parser("status")
     p.add_argument("--study", type=Path, required=True)
     p = sub.add_parser("register-old")
@@ -714,7 +977,12 @@ def main() -> None:
     elif args.command == "selfcheck":
         cmd_selfcheck(study, args.base_url, args.items, args.tag)
     elif args.command == "learn":
-        cmd_learn(study, args.arm, args.base_url, args.resume)
+        cmd_learn(study, args.arm, args.base_url, args.resume,
+                  retry_failed=args.retry_failed, fresh=args.fresh)
+    elif args.command == "amend":
+        cmd_amend(study, args.reason)
+    elif args.command == "audit":
+        cmd_audit(study)
     elif args.command == "status":
         cmd_status(study)
     elif args.command == "register-old":

@@ -15,6 +15,16 @@ A failed check may trigger at most one Curator retry that receives the
 verification result. A rejected transaction is rolled back atomically,
 including feedback counters, exactly like ACE's capacity rejection.
 
+A transaction that cannot be verified is not committed either. If a replay
+returns no usable measurement (the solver looped until the output cap, or the
+answer parser rejected the response), or the Curator exhausts its bounded
+attempts with an invalid proposal, the item is recorded as
+``rejected_unverified`` and the playbook is rolled back. Upstream ACE treats
+both as a failed item, which blocks freezing an otherwise finished arm;
+treating them as "no update" keeps the single rule that only verified updates
+are ever committed. The unusable replay is cached, so a resumed run takes the
+same decision without repeating the call.
+
 The control arm ``admission="random"`` skips filter and replays and commits each
 content-changing transaction with a fixed probability (the acceptance rate that
 the replay arm actually reached), separating "better updates" from "fewer
@@ -38,15 +48,27 @@ import unicodedata
 from rsi.ace import (_CURATOR, ACEConfig, ACEError, ACELearner, ACEStop, Bullet, Playbook,
                      _digest, _json, _load, _save)
 from rsi.ace_appworld import AppWorldAddOnlyLearner
+from rsi.client import ProviderError
 
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
 EPS = 1e-9
 RETRY_STAGE = "rv_curator"
-# 门控对 Curator 提案作出的最终判定；只有前三种属于“需要验证的内容变更”
-GATED_DECISIONS = ("accepted", "rejected_verification", "rejected_random")
+# 门控对 Curator 提案作出的最终判定
+GATED_DECISIONS = ("accepted", "rejected_verification", "rejected_unverified", "rejected_random")
 OTHER_DECISIONS = ("no_content_change", "rejected_capacity")
+REJECTION_KINDS = ("rejected_verification", "rejected_unverified", "rejected_random")
+# 没有可用测量的两种情形：回放不可用，或 Curator 在限定次数内没写出合法提案
+UNAVAILABLE_REASONS = ("replay_unavailable", "curator_output_invalid")
 
 Replay = Callable[[Mapping[str, Any], Playbook], Mapping[str, Any]]
+
+
+class ReplayUnavailable(RuntimeError):
+    """A replay produced no usable measurement, so no candidate can be verified."""
+
+    def __init__(self, error_class: str) -> None:
+        super().__init__("Replay response is not usable")
+        self.error_class = error_class
 
 
 @dataclass(frozen=True)
@@ -231,6 +253,9 @@ class ReplayGateMixin:
             cache = _load(path)
             if cache["example_digest"] != example_digest or cache["playbook_digest"] != playbook.digest:
                 raise ACEError("Cached replay input differs; use a new run workspace")
+            if cache.get("unusable"):
+                # 同一个确定性请求重发一次只会得到同样的不可用响应，所以缓存它
+                raise ReplayUnavailable(cache["unusable"]["error_class"])
             return cache["result"]
         counter = self.workspace / "rv_calls.json"
         if self._rv_calls is None:
@@ -239,7 +264,14 @@ class ReplayGateMixin:
             raise ACEStop("Replay call budget reached")
         self._rv_calls += 1
         _save(counter, {"replay_calls": self._rv_calls})
-        result = self.replay(example, playbook)
+        try:
+            result = self.replay(example, playbook)
+        except ProviderError as exc:
+            # 求解器没能给出可用回复（写满输出上限、解析失败、传输失败）：没有测量值
+            _save(path, {"format_version": FORMAT_VERSION, "example_key": key,
+                         "example_digest": example_digest, "playbook_digest": playbook.digest,
+                         "unusable": {"error_class": type(exc).__name__}})
+            raise ReplayUnavailable(type(exc).__name__) from None
         if not isinstance(result, Mapping):
             raise ACEError("Replay must return a mapping")
         score = result.get("score")
@@ -283,6 +315,15 @@ class ReplayGateMixin:
         return sorted(chosen, key=self._rv_order.__getitem__)
 
     # -- the check ---------------------------------------------------------
+    @staticmethod
+    def _rv_unverifiable(check: dict[str, Any], stage: str, exc: ReplayUnavailable) -> dict[str, Any]:
+        """No usable measurement: the candidate stays unverified and is not committed."""
+        check.update(reason="replay_unavailable",
+                     unverified={"stage": stage, "error_class": exc.error_class})
+        # 拒绝后 playbook 仍是 P，P' 下的测量值不能当作已提交观测
+        check["observations_after"] = {}
+        return check
+
     def _rv_check(self, directory: Path, example: Mapping[str, Any], rollout: Mapping[str, Any],
                   before: Playbook, candidate: Playbook, source_score: float,
                   last: Mapping[str, float], attempt: int) -> dict[str, Any]:
@@ -299,7 +340,10 @@ class ReplayGateMixin:
         if violations:
             check["reason"] = "memorization_filter"
             return check
-        after = self._rv_replay(example, candidate)
+        try:
+            after = self._rv_replay(example, candidate)
+        except ReplayUnavailable as exc:
+            return self._rv_unverifiable(check, "source_after", exc)
         check["source_score_after"] = after["score"]
         check["source_detail_after"] = {name: value for name, value in after.items() if name != "score"}
         check["observations_after"][key] = after["score"]
@@ -314,12 +358,15 @@ class ReplayGateMixin:
         rows, worse = [], []
         for item in sample:
             other = self._rv_examples[item]
-            if cfg.regression_mode == "exact":
-                reference = self._rv_replay(other, before)["score"]
-                check["observations_before"][item] = reference
-            else:
-                reference = last[item]
-            score = self._rv_replay(other, candidate)["score"]
+            try:
+                if cfg.regression_mode == "exact":
+                    reference = self._rv_replay(other, before)["score"]
+                    check["observations_before"][item] = reference
+                else:
+                    reference = last[item]
+                score = self._rv_replay(other, candidate)["score"]
+            except ReplayUnavailable as exc:
+                return self._rv_unverifiable(check, f"regression:{item}", exc)
             check["observations_after"][item] = score
             rows.append({"id": item, "reference": reference, "after": score})
             if score < reference - EPS:
@@ -335,12 +382,17 @@ class ReplayGateMixin:
         raise ACEError("This learner has no verification retry")
 
     def _rv_finish(self, directory: Path, decision: dict[str, Any], committed: Playbook, *,
-                   kind: str, observations: Mapping[str, float]) -> Playbook:
+                   kind: str, observations: Mapping[str, float],
+                   reason: str | None = None) -> Playbook:
         decision.update(decision=kind, committed_digest=committed.digest, observations=dict(observations))
-        if kind in {"rejected_verification", "rejected_random"}:
-            proposal = _load(directory / "update_outcome.json")
-            _save(directory / "update_outcome.json", {
-                "format_version": 1, "policy": proposal.get("policy"), "outcome": kind,
+        if reason is not None:
+            decision["unverified_reason"] = reason
+        if kind in REJECTION_KINDS:
+            # ACE 在提案无效时根本没写 update_outcome.json，所以这里不能假定它存在
+            path = directory / "update_outcome.json"
+            proposal = _load(path) if path.exists() else {}
+            _save(path, {
+                "format_version": 1, "policy": self.config.capacity_policy, "outcome": kind,
                 "before_digest": decision["before_digest"], "after_digest": committed.digest,
                 "proposal_digest": proposal.get("after_digest"), "rv_decision": "rv_decision.json"})
         _save(directory / "rv_decision.json", decision)
@@ -352,18 +404,36 @@ class ReplayGateMixin:
             raise ACEError("Replay gate lost track of the current training example")
         _, example, _ = self._rv_current
         cfg, key = self.rv_config, self._rv_key(example)
-        before = self._rv_replay(example, playbook)
-        source_score = before["score"]
-        reference = before.get("rollout_score", source_score)
         rollout_score = rollout.get("score")
         numeric = not isinstance(rollout_score, bool) and isinstance(rollout_score, (int, float))
         decision: dict[str, Any] = {
             "format_version": FORMAT_VERSION, "example_key": key, "admission": cfg.admission,
-            "before_digest": playbook.digest, "source_score_before": source_score,
+            "before_digest": playbook.digest, "source_score_before": None,
             "rollout_score": rollout_score if numeric else None,
-            "replay_matches_rollout": (abs(float(rollout_score) - float(reference)) < EPS) if numeric else None,
-            "attempts": []}
-        proposal = super()._update(directory, task, rollout, reflection, playbook)
+            "replay_matches_rollout": None, "attempts": []}
+        try:
+            before = self._rv_replay(example, playbook)
+        except ReplayUnavailable as exc:
+            # 连当前 playbook 在这道题上的分数都测不到，就没有可验证的东西：不改 playbook，也不调 Curator
+            decision["unverified"] = {"stage": "source_before", "error_class": exc.error_class}
+            return self._rv_finish(directory, decision, playbook, kind="rejected_unverified",
+                                   observations={}, reason="replay_unavailable")
+        source_score = before["score"]
+        reference = before.get("rollout_score", source_score)
+        decision["source_score_before"] = source_score
+        decision["replay_matches_rollout"] = (
+            abs(float(rollout_score) - float(reference)) < EPS) if numeric else None
+        try:
+            proposal = super()._update(directory, task, rollout, reflection, playbook)
+        except ACEError as exc:
+            # Curator 在限定次数内没写出合法提案（例如单条规则超过 8,000 字节）：
+            # 与容量拒收一样整笔回滚，而不是让整道题失败
+            if not str(exc).startswith("Invalid model output exhausted"):
+                raise
+            decision["curator_outcome"] = "invalid_output"
+            decision["unverified"] = {"stage": "curator", "error_class": "ACEError"}
+            return self._rv_finish(directory, decision, playbook, kind="rejected_unverified",
+                                   observations={key: source_score}, reason="curator_output_invalid")
         outcome = _load(directory / "update_outcome.json")["outcome"]
         decision["curator_outcome"] = outcome
         if outcome == "rejected_capacity":
@@ -392,6 +462,12 @@ class ReplayGateMixin:
             if check["passed"]:
                 return self._rv_finish(directory, decision, candidate, kind="accepted",
                                        observations=check["observations_after"])
+            if check["reason"] == "replay_unavailable":
+                # 重试只会再次得到同样不可用的回复，所以直接按“无法验证”结束
+                decision["unverified"] = check["unverified"]
+                return self._rv_finish(directory, decision, playbook, kind="rejected_unverified",
+                                       observations=observations_before,
+                                       reason="replay_unavailable")
             if attempt > cfg.verify_retries:
                 break
             candidate = self._rv_retry(directory, task, rollout, reflection, playbook, check, key)
@@ -469,6 +545,7 @@ def summarize_decisions(workspace: str | Path) -> dict[str, Any]:
     final_reasons: Counter = Counter()
     retries = accepted_on_retry = mismatches = items = 0
     retry_outcomes: Counter = Counter()
+    unverified: Counter = Counter()
     for epoch_dir in sorted(workspace.glob("epoch_*")):
         for item_dir in sorted(epoch_dir.glob("item_*")):
             record_path, decision_path = item_dir / "record.json", item_dir / "rv_decision.json"
@@ -491,6 +568,8 @@ def summarize_decisions(workspace: str | Path) -> dict[str, Any]:
                 accepted_on_retry += kind == "accepted"
             if decision.get("retry_outcome"):
                 retry_outcomes[decision["retry_outcome"]] += 1
+            if decision.get("unverified_reason"):
+                unverified[decision["unverified_reason"]] += 1
     gated = sum(decisions[kind] for kind in GATED_DECISIONS)
     calls_path = workspace / "rv_calls.json"
     return {
@@ -503,6 +582,7 @@ def summarize_decisions(workspace: str | Path) -> dict[str, Any]:
         "retries_used": retries,
         "accepted_on_retry": accepted_on_retry,
         "retry_failures": dict(retry_outcomes),
+        "unverified": dict(unverified),
         "replay_rollout_mismatches": mismatches,
         "replay_calls": _load(calls_path)["replay_calls"] if calls_path.exists() else 0,
     }
