@@ -520,6 +520,14 @@ def cmd_learn(study: Path, arm: str, base_url: str | None, resume: bool, *,
     started = time.monotonic()
     try:
         learned = learner.run(exp.train_dicts(), task_spec=TASK_SPEC, resume=resume)
+    except ACEError as exc:
+        atomic_json(ws / "interrupted.json", {"utc": now(), "error_class": type(exc).__name__,
+                                              "message": str(exc), "ledger": client.ledger.summary()})
+        if retry_failed and str(exc) == "Checkpoint playbook chain differs":
+            raise SystemExit(
+                f"{arm}: a repaired item committed a different playbook, so the records after it no "
+                "longer follow. Re-run this arm with --fresh (README, 补充：个别题目失败后的修复).") from None
+        raise
     except Exception as exc:
         atomic_json(ws / "interrupted.json", {"utc": now(), "error_class": type(exc).__name__,
                                               "ledger": client.ledger.summary()})
