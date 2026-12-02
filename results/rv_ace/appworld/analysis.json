@@ -1,0 +1,300 @@
+{
+  "utc": "2026-12-02T14:21:01.702459+00:00",
+  "plan_sha256": "d5cee00fe74f5702a838f58b2e489474741bf639c55a644afd06316c45b11e5a",
+  "metrics": {
+    "test_normal": {
+      "baseline": {
+        "TGC": 28.0,
+        "SGC": 12.0,
+        "timeouts": 20
+      },
+      "ace": {
+        "TGC": 28.0,
+        "SGC": 20.0,
+        "timeouts": 12
+      },
+      "mce": {
+        "TGC": 30.666666666666668,
+        "SGC": 12.0,
+        "timeouts": 20
+      },
+      "rv_ace": {
+        "TGC": 34.666666666666664,
+        "SGC": 20.0,
+        "timeouts": 10
+      }
+    },
+    "test_challenge": {
+      "baseline": {
+        "TGC": 10.666666666666666,
+        "SGC": 4.0,
+        "timeouts": 22
+      },
+      "ace": {
+        "TGC": 14.666666666666666,
+        "SGC": 8.0,
+        "timeouts": 19
+      },
+      "mce": {
+        "TGC": 8.0,
+        "SGC": 0.0,
+        "timeouts": 27
+      },
+      "rv_ace": {
+        "TGC": 8.0,
+        "SGC": 4.0,
+        "timeouts": 18
+      }
+    },
+    "combined": {
+      "baseline": {
+        "TGC": 19.333333333333332,
+        "SGC": 8.0,
+        "timeouts": 42
+      },
+      "ace": {
+        "TGC": 21.333333333333332,
+        "SGC": 14.0,
+        "timeouts": 31
+      },
+      "mce": {
+        "TGC": 19.333333333333332,
+        "SGC": 6.0,
+        "timeouts": 47
+      },
+      "rv_ace": {
+        "TGC": 21.333333333333332,
+        "SGC": 12.0,
+        "timeouts": 28
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "reference": "ace",
+      "candidate": "rv_ace",
+      "split": "test_normal",
+      "scenarios": 25,
+      "tasks": 75,
+      "repeats": 20000,
+      "seed": 20261123,
+      "improved": 7,
+      "regressed": 2,
+      "tgc_diff_pp": 6.666666666666665,
+      "tgc_95ci_pp": [
+        -2.6666666666666687,
+        17.33333333333333
+      ],
+      "sgc_diff_pp": 0.0,
+      "sgc_95ci_pp": [
+        -12.0,
+        12.0
+      ]
+    },
+    {
+      "reference": "ace",
+      "candidate": "rv_ace",
+      "split": "test_challenge",
+      "scenarios": 25,
+      "tasks": 75,
+      "repeats": 20000,
+      "seed": 20261123,
+      "improved": 0,
+      "regressed": 5,
+      "tgc_diff_pp": -6.666666666666665,
+      "tgc_95ci_pp": [
+        -15.999999999999998,
+        0.0
+      ],
+      "sgc_diff_pp": -4.0,
+      "sgc_95ci_pp": [
+        -12.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "ace",
+      "candidate": "rv_ace",
+      "split": "combined",
+      "scenarios": 50,
+      "tasks": 150,
+      "repeats": 20000,
+      "seed": 20261123,
+      "improved": 7,
+      "regressed": 7,
+      "tgc_diff_pp": -5.684341886080802e-16,
+      "tgc_95ci_pp": [
+        -7.333333333333331,
+        6.666666666666666
+      ],
+      "sgc_diff_pp": -2.0,
+      "sgc_95ci_pp": [
+        -10.0,
+        4.0
+      ]
+    },
+    {
+      "reference": "baseline",
+      "candidate": "rv_ace",
+      "split": "test_normal",
+      "scenarios": 25,
+      "tasks": 75,
+      "repeats": 20000,
+      "seed": 20261123,
+      "improved": 10,
+      "regressed": 5,
+      "tgc_diff_pp": 6.666666666666668,
+      "tgc_95ci_pp": [
+        -3.9999999999999987,
+        18.666666666666664
+      ],
+      "sgc_diff_pp": 8.0,
+      "sgc_95ci_pp": [
+        0.0,
+        20.0
+      ]
+    },
+    {
+      "reference": "baseline",
+      "candidate": "rv_ace",
+      "split": "test_challenge",
+      "scenarios": 25,
+      "tasks": 75,
+      "repeats": 20000,
+      "seed": 20261123,
+      "improved": 1,
+      "regressed": 3,
+      "tgc_diff_pp": -2.666666666666666,
+      "tgc_95ci_pp": [
+        -6.666666666666665,
+        0.0
+      ],
+      "sgc_diff_pp": 0.0,
+      "sgc_95ci_pp": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "reference": "baseline",
+      "candidate": "rv_ace",
+      "split": "combined",
+      "scenarios": 50,
+      "tasks": 150,
+      "repeats": 20000,
+      "seed": 20261123,
+      "improved": 11,
+      "regressed": 8,
+      "tgc_diff_pp": 2.0000000000000004,
+      "tgc_95ci_pp": [
+        -3.3333333333333326,
+        8.000000000000002
+      ],
+      "sgc_diff_pp": 4.0,
+      "sgc_95ci_pp": [
+        0.0,
+        10.0
+      ]
+    },
+    {
+      "reference": "mce",
+      "candidate": "rv_ace",
+      "split": "test_normal",
+      "scenarios": 25,
+      "tasks": 75,
+      "repeats": 20000,
+      "seed": 20261123,
+      "improved": 9,
+      "regressed": 6,
+      "tgc_diff_pp": 4.000000000000001,
+      "tgc_95ci_pp": [
+        -6.666666666666665,
+        15.999999999999995
+      ],
+      "sgc_diff_pp": 8.0,
+      "sgc_95ci_pp": [
+        0.0,
+        20.0
+      ]
+    },
+    {
+      "reference": "mce",
+      "candidate": "rv_ace",
+      "split": "test_challenge",
+      "scenarios": 25,
+      "tasks": 75,
+      "repeats": 20000,
+      "seed": 20261123,
+      "improved": 3,
+      "regressed": 3,
+      "tgc_diff_pp": 5.684341886080802e-16,
+      "tgc_95ci_pp": [
+        -6.666666666666665,
+        6.666666666666666
+      ],
+      "sgc_diff_pp": 4.0,
+      "sgc_95ci_pp": [
+        0.0,
+        12.0
+      ]
+    },
+    {
+      "reference": "mce",
+      "candidate": "rv_ace",
+      "split": "combined",
+      "scenarios": 50,
+      "tasks": 150,
+      "repeats": 20000,
+      "seed": 20261123,
+      "improved": 12,
+      "regressed": 9,
+      "tgc_diff_pp": 2.0000000000000004,
+      "tgc_95ci_pp": [
+        -4.666666666666665,
+        8.666666666666666
+      ],
+      "sgc_diff_pp": 6.0,
+      "sgc_95ci_pp": [
+        0.0,
+        14.0
+      ]
+    }
+  ],
+  "training": {
+    "score": 0.5,
+    "best_epoch": 1,
+    "bullets": 9,
+    "rendered_bytes": 3843,
+    "rv_summary": {
+      "items_with_decisions": 12,
+      "decisions": {
+        "accepted": 7,
+        "rejected_verification": 5,
+        "rejected_unverified": 0,
+        "rejected_random": 0,
+        "no_content_change": 0,
+        "rejected_capacity": 0
+      },
+      "gated_proposals": 12,
+      "acceptance_rate": 0.5833333333333334,
+      "first_attempt_outcomes": {
+        "passed": 7,
+        "source_not_improved": 2,
+        "regression": 3
+      },
+      "final_attempt_outcomes": {
+        "passed": 7,
+        "source_not_improved": 2,
+        "regression": 3
+      },
+      "retries_used": 0,
+      "accepted_on_retry": 0,
+      "retry_failures": {},
+      "unverified": {},
+      "replay_rollout_mismatches": 0,
+      "replay_calls": 41
+    },
+    "stage1_context_trims": 0,
+    "learning_seconds": 8675.204482175992
+  }
+}

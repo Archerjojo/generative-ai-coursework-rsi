@@ -1,0 +1,150 @@
+{
+  "artifact": {
+    "kind": "ace",
+    "playbook": {
+      "bullets": [
+        {
+          "id": "b000001",
+          "section": "tagging_guidelines",
+          "content": "Distinguish between face amount and carrying amount when tagging debt instruments. Face amount is the nominal value, while carrying amount reflects the recorded value on the balance sheet. Differentiate between debt instruments like notes and lines of credit based on the sentence context. Pay attention to terms like 'fair value' or 'carrying amount' to determine the most accurate tag. Recognize that 'notional' may refer to derivatives, but 'face amount' is appropriate for debt instruments even if the term 'notional' is used. Note that actions like 'repriced' or 'amended' often indicate the current value (carrying amount) rather than the original face amount. Distinguish between the face amount of a debt instrument and the maximum borrowing capacity of a line of credit facility based on the sentence context. Pay attention to terms like 'aggregate principal amount' or 'principal amount' as they directly indicate the face amount of a debt instrument. Recognize that terms like 'Notes' or 'debt instruments' indicate the entity is a debt instrument, not a line of credit, and should be tagged accordingly. Differentiate between general debt instruments and specific types like long-term debt when tagging fair value. The presence of 'Notes' in the sentence should be interpreted as long-term debt unless explicitly stated otherwise. Recognize that 'repurchase agreements' and 'revolving credit facilities' considered long-term are debt instruments and should be tagged accordingly, not as general lines of credit. Focus on contextual clues such as 'up to' or 'borrowing' to determine if the value refers to maximum borrowing capacity rather than face amount. Pay attention to the specific financial instruments mentioned in the sentence, such as 'interest rate swaps,' which are derivatives and should be tagged accordingly.",
+          "helpful": 28,
+          "harmful": 0,
+          "neutral": 6
+        },
+        {
+          "id": "b000002",
+          "section": "tagging_guidelines",
+          "content": "Pay close attention to the sentence context to determine whether the value refers to the nominal (face) value or the recorded (carrying) value of the debt instrument. Identify specific terms like 'Notes' or 'Lines of Credit' to determine the appropriate tag. Be mindful of terms like 'fair value' or 'carrying amount' that may indicate a more specific tag. Recognize that 'notional' may refer to derivatives, but 'face amount' is appropriate for debt instruments even if the term 'notional' is used. Note that actions like 'repriced' or 'amended' often indicate the current value (carrying amount) rather than the original face amount. Distinguish between the face amount of a debt instrument and the maximum borrowing capacity of a line of credit facility based on the sentence context. Pay attention to terms like 'aggregate principal amount' or 'principal amount' as they directly indicate the face amount of a debt instrument. Recognize that terms like 'Notes' or 'debt instruments' indicate the entity is a debt instrument, not a line of credit, and should be tagged accordingly. Differentiate between general debt instruments and specific types like long-term debt when tagging fair value. The presence of 'Notes' in the sentence should be interpreted as long-term debt unless explicitly stated otherwise. Recognize that 'repurchase agreements' and 'revolving credit facilities' considered long-term are debt instruments and should be tagged accordingly, not as general lines of credit. Focus on contextual clues such as 'up to' or 'borrowing' to determine if the value refers to maximum borrowing capacity rather than face amount. Pay attention to the specific financial instruments mentioned in the sentence, such as 'interest rate swaps,' which are derivatives and should be tagged accordingly.",
+          "helpful": 29,
+          "harmful": 0,
+          "neutral": 5
+        },
+        {
+          "id": "b000003",
+          "section": "tagging_guidelines",
+          "content": "Distinguish between the interest rate stated on a debt instrument and the interest expense incurred from it. The former refers to the nominal rate, while the latter is the actual cost recorded on the income statement. Additionally, recognize when the rate is a basis spread over a variable rate (e.g., LIBOR) and use the appropriate tag for such scenarios. Pay close attention to terms like 'margin,' 'applicable margin,' or 'plus' in the sentence, as they often indicate a basis spread rather than a direct stated interest rate. Also, recognize specific terms like 'senior notes' or 'debt instruments' to determine the appropriate tag for interest rates. Terms like 'basis points' are strong indicators of a basis spread over a variable rate. Additionally, note that the presence of 'plus' or 'added to' in the sentence indicates a basis spread over a variable rate, as seen in the example where 'index rate plus 7.73%' clearly refers to a basis spread over LIBOR. The presence of 'LIBOR' or other variable rate indices combined with a percentage added to them indicates a basis spread over a variable rate. The presence of terms like 'Senior Notes' in the sentence, as in the example, confirms the entity is a debt instrument and the percentage refers to the stated interest rate. The term 'margin' is also a strong indicator of a basis spread, even in the absence of explicit terms like 'plus' or 'added to', as demonstrated in the example where 'margin ranges from 1.00% to 2.00%' refers to a basis spread over variable rate loans (LIBOR and ABR). The presence of 'plus' or 'added to' in the sentence indicates a basis spread over a variable rate, as seen in the example where 'index rate plus 7.73%' clearly refers to a basis spread over LIBOR. The presence of 'LIBOR' or other variable rate indices combined with a percentage added to them indicates a basis spread over a variable rate. The presence of terms like 'Senior Notes' in the sentence, as in the example, confirms the entity is a debt instrument and the percentage refers to the stated interest rate. The presence of 'plus' or 'added to' in the sentence indicates a basis spread over a variable rate, as seen in the example where 'index rate plus 7.73%' clearly refers to a basis spread over LIBOR.",
+          "helpful": 12,
+          "harmful": 0,
+          "neutral": 25
+        },
+        {
+          "id": "b000004",
+          "section": "tagging_guidelines",
+          "content": "Pay close attention to the specific entity being tagged. In this case, the entity '5%' refers to the interest rate, not the expense, and should be tagged accordingly. Additionally, recognize specific terms like 'senior notes' or 'debt instruments' to determine the appropriate tag for interest rates. Pay close attention to terms like 'plus', 'over', or 'added to' in the sentence, as they often indicate a basis spread rather than a direct stated interest rate. The presence of 'LIBOR' or other variable rate indices combined with a percentage added to them indicates a basis spread over a variable rate. The presence of terms like 'Senior Notes' in the sentence, as in the example, confirms the entity is a debt instrument and the percentage refers to the stated interest rate. The presence of 'plus' or 'added to' in the sentence indicates a basis spread over a variable rate, as seen in the example where 'index rate plus 7.73%' clearly refers to a basis spread over LIBOR.",
+          "helpful": 9,
+          "harmful": 0,
+          "neutral": 28
+        },
+        {
+          "id": "b000005",
+          "section": "tagging_guidelines",
+          "content": "Pay close attention to the specific entity being tagged. In this case, the entity '5%' refers to the interest rate, not the expense, and should be tagged accordingly. Additionally, recognize specific terms like 'senior notes' or 'debt instruments' to determine the appropriate tag for interest rates. Pay close attention to terms like 'plus', 'over', or 'added to' in the sentence, as they often indicate a basis spread rather than a direct stated interest rate. The presence of 'basis points' is a clear indicator of a basis spread over a variable rate. Furthermore, note that the presence of 'plus' or 'added to' in the sentence indicates a basis spread over a variable rate, as seen in the example where 'index rate plus 7.73%' clearly refers to a basis spread over LIBOR. The presence of 'LIBOR' or other variable rate indices combined with a percentage added to them indicates a basis spread over a variable rate. The presence of terms like 'Senior Notes' in the sentence, as in the example, confirms the entity is a debt instrument and the percentage refers to the stated interest rate. The presence of 'plus' or 'added to' in the sentence indicates a basis spread over a variable rate, as seen in the example where 'index rate plus 7.73%' clearly refers to a basis spread over LIBOR.",
+          "helpful": 13,
+          "harmful": 0,
+          "neutral": 24
+        },
+        {
+          "id": "b000006",
+          "section": "tagging_guidelines",
+          "content": "Distinguish between the total amount of a credit facility and its current borrowing capacity based on the context of the sentence. The presence of terms like 'increased the credit facility by' indicates a change in the current borrowing capacity rather than the maximum. Pay close attention to specific terms like 'total availability' or 'available for borrowing' in the sentence, as they often indicate the current borrowing capacity rather than the maximum. Recognize that the presence of the phrase 'increased the credit facility by' indicates a change in the current borrowing capacity rather than the maximum borrowing capacity. Additionally, infer context from surrounding financial report sections when the entity is not explicitly mentioned in the sentence, as entities may be referenced in notes or contextually implied rather than explicitly stated. Note that actions like 'repriced' or 'amended' often indicate the current value (carrying amount) rather than the original face amount. Also, distinguish between the face amount of a debt instrument and the maximum borrowing capacity of a line of credit facility based on the context of the sentence. Focus on contextual clues such as 'up to' or 'borrowing' to determine if the value refers to maximum borrowing capacity rather than face amount.",
+          "helpful": 14,
+          "harmful": 0,
+          "neutral": 21
+        },
+        {
+          "id": "b000010",
+          "section": "tagging_guidelines",
+          "content": "When tagging entities related to debt instruments, focus on terms like 'aggregate principal amount' or 'principal amount' as they directly indicate the face amount. Differentiate between face amount and other related terms like carrying amount or fair value by looking for explicit mentions of those terms in the sentence. The presence of 'aggregate principal amount' in the sentence is a strong indicator of the 'DebtInstrumentFaceAmount' tag. Recognize that terms like 'Notes' or 'debt instruments' indicate the entity is a debt instrument, not a line of credit, and should be tagged accordingly. Recognize that the presence of 'revolving credit agreement' may refer to a debt instrument, and the value associated with it may represent the face amount rather than the maximum borrowing capacity. Differentiate between general debt instruments and specific types like long-term debt when tagging fair value. The presence of 'Notes' in the sentence should be interpreted as long-term debt unless explicitly stated otherwise. Recognize that 'repurchase agreements' and 'revolving credit facilities' considered long-term are debt instruments and should be tagged accordingly, not as general lines of credit. The presence of terms like 'Senior Notes' in the sentence confirms the entity is a debt instrument and the percentage refers to the stated interest rate. Focus on contextual clues such as 'up to' or 'borrowing' to determine if the value refers to maximum borrowing capacity rather than face amount. The presence of 'plus' or 'added to' in the sentence indicates a basis spread over a variable rate. Pay attention to the specific financial instruments mentioned in the sentence, such as 'interest rate swaps,' which are derivatives and should be tagged accordingly. Additionally, recognize that the phrase 'increased the credit facility by' indicates a change in the current borrowing capacity rather than the maximum borrowing capacity.",
+          "helpful": 13,
+          "harmful": 0,
+          "neutral": 2
+        }
+      ],
+      "next_id": 12
+    }
+  },
+  "score": 0.8,
+  "best_epoch": 2,
+  "stop_reason": "epoch_limit",
+  "status": "complete",
+  "history": [
+    {
+      "epoch": 1,
+      "status": "complete",
+      "val_score": 0.75,
+      "playbook_digest": "45f709838194f687ca28e945d8b7a9bab7c69a2746f359b01fa407cdcdc8a08d",
+      "item_failures": 0,
+      "item_capacity_rejections": 0
+    },
+    {
+      "epoch": 2,
+      "status": "complete",
+      "val_score": 0.8,
+      "playbook_digest": "c958d7e120e8e38e952bcce25f19fc8f93efbbc173dde8a2b4a761f7a51d149d",
+      "item_failures": 0,
+      "item_capacity_rejections": 2
+    }
+  ],
+  "capacity_policy": "reject_update",
+  "item_capacity_rejections": 2,
+  "rv_config": {
+    "regression_k": 8,
+    "regression_mode": "exact",
+    "verify_retries": 1,
+    "admission": "random",
+    "admission_rate": 0.5294117647058824,
+    "anti_memorization_ngram": 8,
+    "number_filter": true,
+    "max_replay_calls": 6000,
+    "seed": 20261201
+  },
+  "rv_summary": {
+    "items_with_decisions": 80,
+    "decisions": {
+      "accepted": 42,
+      "rejected_verification": 0,
+      "rejected_random": 36,
+      "no_content_change": 0,
+      "rejected_capacity": 2
+    },
+    "gated_proposals": 78,
+    "acceptance_rate": 0.5384615384615384,
+    "first_attempt_outcomes": {},
+    "final_attempt_outcomes": {},
+    "retries_used": 0,
+    "accepted_on_retry": 0,
+    "retry_failures": {},
+    "replay_rollout_mismatches": 0,
+    "replay_calls": 80
+  },
+  "bullets": 7,
+  "rendered_bytes": 11879,
+  "llm_calls": 169,
+  "generator_calls": 80,
+  "learning_seconds": 2975.190567080048,
+  "ledger_snapshot": {
+    "currency": "CNY",
+    "budget": null,
+    "max_requests": 20000,
+    "halt_reason": null,
+    "accounted_cost": 0.0,
+    "requests": 309,
+    "by_status": {
+      "complete": {
+        "requests": 309,
+        "accounted_cost": 0.0
+      }
+    },
+    "pricing_status": "local_no_api_charge",
+    "token_usage": {
+      "prompt_tokens": 1182968,
+      "completion_tokens": 92905,
+      "total_tokens": 1275873
+    },
+    "missing_usage_requests": 0,
+    "token_usage_scope": "completed_responses_only; pending/rejected/uncertain requests excluded",
+    "backend": "local_openai",
+    "cost_scope": "API charges only; electricity and hardware cost not estimated"
+  },
+  "final_test_completed": false
+}

@@ -1,0 +1,12 @@
+{
+  "plan_digest": "5f45914f7a2fcdba57a63c40cbfe55ede3f7b0995cc2ffaf917554100818edf2",
+  "frozen_digests": {
+    "rv_ace": "b6e2bfedbc21dd16b4cdfe256cfc114c9d61758bb8f15911d707870ffca88e54",
+    "rv_no_regression": "995defa1334a0645d605ac5db02126bfcd57cc45b56638ce5f64390d7c299450",
+    "rv_no_retry": "451cd53fb66b8b1952cf50705bfd179408f4f9bfbd7a7c861c57e4f0a5a5552c",
+    "rv_no_filter": "ce0bf47e647a6c11efa2011cbcd900dcb69c98345764a6b138d1540794e3aeca",
+    "rv_random": "e15b5ad669df23ce01feef8cbbd3112e9691f41d84b8f48f0552e343093a1c97"
+  },
+  "test_used_for_selection": false,
+  "frozen_utc": "2026-12-02T07:33:11.405958+00:00"
+}

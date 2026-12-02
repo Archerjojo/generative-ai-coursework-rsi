@@ -1,0 +1,10 @@
+{
+  "status": "complete",
+  "artifact": {
+    "kind": "empty"
+  },
+  "origin": "frozen artefact of the original formal FiNER study",
+  "best_epoch": null,
+  "best_iteration": null,
+  "validation_score": 0.55
+}

@@ -1,0 +1,45 @@
+{
+  "utc": "2026-12-02T07:39:12.386487+00:00",
+  "gpu": "gpu1",
+  "tasks": 2,
+  "identical": 2,
+  "pass": true,
+  "runs": [
+    [
+      {
+        "id": "afc0fce_1",
+        "success": false,
+        "steps": 26,
+        "partial_score": 0.7777777777777778,
+        "tracker_digest": "bcb6cbd0a0aa73fe524bbcf0efb50e82f546cbf9ab00e6176aaaf1b52fe410ee",
+        "code_digest": "c09878821fc66dbf4f8dd0e91955731c16c9675fb80c026104cee23b168e0792"
+      },
+      {
+        "id": "afc0fce_2",
+        "success": false,
+        "steps": 13,
+        "partial_score": 0.7777777777777778,
+        "tracker_digest": "534c70c2f1451425a0f6fe4557f7e86d6bb63b387c2ead153f1c6655fac9495b",
+        "code_digest": "a8a9bc05831972a9d5ac5103fe9c92336125e88c45956d9ff3e7de651b40a0e5"
+      }
+    ],
+    [
+      {
+        "id": "afc0fce_1",
+        "success": false,
+        "steps": 26,
+        "partial_score": 0.7777777777777778,
+        "tracker_digest": "bcb6cbd0a0aa73fe524bbcf0efb50e82f546cbf9ab00e6176aaaf1b52fe410ee",
+        "code_digest": "c09878821fc66dbf4f8dd0e91955731c16c9675fb80c026104cee23b168e0792"
+      },
+      {
+        "id": "afc0fce_2",
+        "success": false,
+        "steps": 13,
+        "partial_score": 0.7777777777777778,
+        "tracker_digest": "534c70c2f1451425a0f6fe4557f7e86d6bb63b387c2ead153f1c6655fac9495b",
+        "code_digest": "a8a9bc05831972a9d5ac5103fe9c92336125e88c45956d9ff3e7de651b40a0e5"
+      }
+    ]
+  ]
+}

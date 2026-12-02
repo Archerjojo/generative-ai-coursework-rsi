@@ -1,0 +1,539 @@
+{
+  "arm": "baseline",
+  "split": "test",
+  "count": 100,
+  "score": 0.34,
+  "correct": 34,
+  "format_errors": 0,
+  "failures": 0,
+  "per_example_scores": [
+    {
+      "id": "0",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "1",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "2",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "3",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "4",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "5",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "6",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "7",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "8",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "9",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "10",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "11",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "12",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "13",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "14",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "15",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "16",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "17",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "18",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "19",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "20",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "21",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "22",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "23",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "24",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "25",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "26",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "27",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "28",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "29",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "30",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "31",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "32",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "33",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "34",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "35",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "36",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "37",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "38",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "39",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "40",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "41",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "42",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "43",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "44",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "45",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "46",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "47",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "48",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "49",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "50",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "51",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "52",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "53",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "54",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "55",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "56",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "57",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "58",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "59",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "60",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "61",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "62",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "63",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "64",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "65",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "66",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "67",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "68",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "69",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "70",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "71",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "72",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "73",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "74",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "75",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "76",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "77",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "78",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "79",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "80",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "81",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "82",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "83",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "84",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "85",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "86",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "87",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "88",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "89",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "90",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "91",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "92",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "93",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "94",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "95",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "96",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "97",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "98",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "99",
+      "score": 0.0,
+      "format_error": false
+    }
+  ],
+  "identity_digest": "9d93a8c8b12780c4e3a7c646ddef5cc88c785994dc75e21ba8a2507b9225bb49",
+  "artifact_digest": "e35b48e84654ad51a5b1ee607e3f203550707c71e3d5017aa212ff3aa1fc578b",
+  "base_url": "http://127.0.0.1:8768/v1",
+  "ledger_snapshot": {
+    "currency": "CNY",
+    "budget": null,
+    "max_requests": 20000,
+    "halt_reason": null,
+    "accounted_cost": 0.0,
+    "requests": 100,
+    "by_status": {
+      "complete": {
+        "requests": 100,
+        "accounted_cost": 0.0
+      }
+    },
+    "pricing_status": "local_no_api_charge",
+    "token_usage": {
+      "prompt_tokens": 158296,
+      "completion_tokens": 12692,
+      "total_tokens": 170988
+    },
+    "missing_usage_requests": 0,
+    "token_usage_scope": "completed_responses_only; pending/rejected/uncertain requests excluded",
+    "backend": "local_openai",
+    "cost_scope": "API charges only; electricity and hardware cost not estimated"
+  },
+  "completed_utc": "2026-12-02T09:51:00.900651+00:00"
+}

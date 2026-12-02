@@ -1,0 +1,111 @@
+{
+  "utc": "2026-12-02T07:33:11.123768+00:00",
+  "plan_digest": "5f45914f7a2fcdba57a63c40cbfe55ede3f7b0995cc2ffaf917554100818edf2",
+  "amendment": "amendment-1",
+  "current_rv_ace_sha256": "13b8e26e1a565675a78b8b89e15bb3433bd42a974de0d9725ffc990a645b4930",
+  "arms": [
+    {
+      "arm": "rv_ace",
+      "state": "complete",
+      "items_with_records": 80,
+      "failed_records": 0,
+      "superseded_records": 0,
+      "amended_runs": [],
+      "on_pre_registered_code": true,
+      "playbook_chain_consistent": true,
+      "decisions": {
+        "rejected_verification": 24,
+        "accepted": 27,
+        "no_content_change": 29
+      },
+      "unverified": [],
+      "same_rule_path_as_pre_registered": true
+    },
+    {
+      "arm": "rv_no_regression",
+      "state": "complete",
+      "items_with_records": 80,
+      "failed_records": 0,
+      "superseded_records": 0,
+      "amended_runs": [],
+      "on_pre_registered_code": true,
+      "playbook_chain_consistent": true,
+      "decisions": {
+        "rejected_verification": 22,
+        "accepted": 45,
+        "no_content_change": 13
+      },
+      "unverified": [],
+      "same_rule_path_as_pre_registered": true
+    },
+    {
+      "arm": "rv_no_retry",
+      "state": "complete",
+      "items_with_records": 80,
+      "failed_records": 0,
+      "superseded_records": 0,
+      "amended_runs": [],
+      "on_pre_registered_code": true,
+      "playbook_chain_consistent": true,
+      "decisions": {
+        "rejected_verification": 28,
+        "accepted": 32,
+        "no_content_change": 20
+      },
+      "unverified": [],
+      "same_rule_path_as_pre_registered": true
+    },
+    {
+      "arm": "rv_no_filter",
+      "state": "complete",
+      "items_with_records": 80,
+      "failed_records": 0,
+      "superseded_records": 3,
+      "amended_runs": [
+        "amendment-1"
+      ],
+      "on_pre_registered_code": false,
+      "playbook_chain_consistent": true,
+      "decisions": {
+        "rejected_verification": 30,
+        "accepted": 28,
+        "rejected_unverified": 3,
+        "no_content_change": 19
+      },
+      "unverified": [
+        {
+          "item": "epoch_001/item_00013",
+          "reason": "replay_unavailable"
+        },
+        {
+          "item": "epoch_002/item_00034",
+          "reason": "curator_output_invalid"
+        },
+        {
+          "item": "epoch_002/item_00039",
+          "reason": "curator_output_invalid"
+        }
+      ],
+      "same_rule_path_as_pre_registered": false
+    },
+    {
+      "arm": "rv_random",
+      "state": "complete",
+      "items_with_records": 80,
+      "failed_records": 0,
+      "superseded_records": 0,
+      "amended_runs": [],
+      "on_pre_registered_code": true,
+      "playbook_chain_consistent": true,
+      "decisions": {
+        "accepted": 42,
+        "rejected_random": 36,
+        "rejected_capacity": 2
+      },
+      "unverified": [],
+      "same_rule_path_as_pre_registered": true
+    }
+  ],
+  "problems": [],
+  "pass": true
+}

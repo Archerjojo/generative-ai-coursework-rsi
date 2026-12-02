@@ -1,0 +1,22 @@
+{
+  "schema": "rv-ace-finer-amendment-v1",
+  "id": "amendment-1",
+  "created_utc": "2026-12-02T06:07:33.835547+00:00",
+  "plan_digest": "5f45914f7a2fcdba57a63c40cbfe55ede3f7b0995cc2ffaf917554100818edf2",
+  "changed_files": [
+    "run_finer.py",
+    "rv_ace.py"
+  ],
+  "reason": "rv_no_filter could not finish: one regression replay returned an unusable solver response, and two Curator proposals exceeded the per-bullet 8,000-byte limit after the playbook collapsed to a single 7,933-byte rule. Both aborted the item, and a failed record is never retried on resume.",
+  "before": {
+    "rv_ace.py": "95b6eae6a03d42370fd505ba201008838cbc1eea92b7e5ed442eaf103ab50232",
+    "run_finer.py": "3a144f82cc9ddb88b766a4d871f488f04ff752da311eef40020b383f4df7622b"
+  },
+  "after": {
+    "rv_ace.py": "13b8e26e1a565675a78b8b89e15bb3433bd42a974de0d9725ffc990a645b4930",
+    "run_finer.py": "b2ea761f5c8142dd8e6cd4080b4c61a930eaceebad85d94533b706f063d8083c"
+  },
+  "rule_change": "A transaction that cannot be verified is not committed: an unusable replay response, or a Curator proposal that exhausts its bounded attempts, becomes rejected_unverified and the playbook is rolled back.",
+  "unchanged_behaviour": "Only two exception paths changed, and both previously ended the item with status=failed. An arm whose records are all complete never entered them, so its decisions and artefact are unchanged; `audit` checks this mechanically.",
+  "repair": "learn --retry-failed re-executes only the records with status=failed or stopped; learn --fresh moves the arm aside and retrains it under the amended code"
+}

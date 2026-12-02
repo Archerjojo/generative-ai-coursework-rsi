@@ -1,0 +1,9 @@
+{
+  "experiment_id": "rv_ace_appworld_v1",
+  "plan_sha256": "d5cee00fe74f5702a838f58b2e489474741bf639c55a644afd06316c45b11e5a",
+  "all_selections_complete": true,
+  "frozen_utc": "2026-12-02T10:03:50.838991+00:00",
+  "frozen_digests": {
+    "rv_ace": "b0c56d661b8d814c5ba27d8609bd45fb48d3043acd9119e2df546ab54e21139f"
+  }
+}
