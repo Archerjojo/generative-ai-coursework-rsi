@@ -1,0 +1,974 @@
+{
+  "arm": "ace_rewrite",
+  "split": "test_ext",
+  "count": 187,
+  "score": 0.5935828877005348,
+  "correct": 111,
+  "format_errors": 0,
+  "failures": 0,
+  "per_example_scores": [
+    {
+      "id": "train:40",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:41",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:44",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:46",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:47",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:48",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:49",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:50",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:51",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:52",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:55",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:56",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:57",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:58",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:59",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:60",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:62",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:63",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:64",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:66",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:68",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:69",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:71",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:72",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:73",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:75",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:76",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:77",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:78",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:82",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:84",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:85",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:86",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:87",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:88",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:89",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:90",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:91",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:92",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:93",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:94",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:95",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:96",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:97",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:98",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:99",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:100",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:101",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:102",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:103",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:105",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:106",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:107",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:108",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:109",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:110",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:111",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:113",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:114",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:115",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:116",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:117",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:118",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:119",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:120",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:121",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:122",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:124",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:125",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:128",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:129",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:130",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:131",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:132",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:133",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:135",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:136",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:138",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:139",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:140",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:141",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:142",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:144",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:146",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:147",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:148",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:149",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:151",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:153",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:154",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:155",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:156",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:157",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:159",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:160",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:163",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:164",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:166",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:167",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:168",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:169",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:170",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:172",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:173",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:174",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:175",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:176",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:177",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:180",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:182",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:183",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:184",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:185",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:186",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:187",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:189",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:191",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:192",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:193",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:194",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:195",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "train:197",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "train:198",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:20",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:21",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:22",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:23",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:24",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:28",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:29",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:31",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:33",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:34",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:36",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:37",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:38",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:39",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:41",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:43",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:44",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:45",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:46",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:47",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:48",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:49",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:50",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:52",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:53",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:54",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:55",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:56",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:57",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:58",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:59",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:60",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:61",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:63",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:64",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:65",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:66",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:68",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:69",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:70",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:72",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:73",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:76",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:77",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:78",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:79",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:80",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:81",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:82",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:83",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:84",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:85",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:86",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:88",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:89",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:90",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:91",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:93",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:94",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:95",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:96",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:97",
+      "score": 0.0,
+      "format_error": false
+    },
+    {
+      "id": "val:98",
+      "score": 1.0,
+      "format_error": false
+    },
+    {
+      "id": "val:99",
+      "score": 0.0,
+      "format_error": false
+    }
+  ],
+  "identity_digest": "7a43d9f36fdd9dd57b5b0c7dc46e9b32c5fd75f1995fe502865d7e67dd8371e1",
+  "artifact_digest": "d970e661827339af7d3edb7a9fe4287c0610ae3033010eed5370eddd119ef715",
+  "base_url": "http://127.0.0.1:8768/v1",
+  "ledger_snapshot": {
+    "currency": "CNY",
+    "budget": null,
+    "max_requests": 20000,
+    "halt_reason": null,
+    "accounted_cost": 0.0,
+    "requests": 287,
+    "by_status": {
+      "complete": {
+        "requests": 287,
+        "accounted_cost": 0.0
+      }
+    },
+    "pricing_status": "local_no_api_charge",
+    "token_usage": {
+      "prompt_tokens": 528418,
+      "completion_tokens": 41971,
+      "total_tokens": 570389
+    },
+    "missing_usage_requests": 0,
+    "token_usage_scope": "completed_responses_only; pending/rejected/uncertain requests excluded",
+    "backend": "local_openai",
+    "cost_scope": "API charges only; electricity and hardware cost not estimated"
+  },
+  "completed_utc": "2026-12-02T11:45:13.988725+00:00"
+}

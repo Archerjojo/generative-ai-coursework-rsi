@@ -1,0 +1,168 @@
+{
+  "artifact": {
+    "kind": "ace",
+    "playbook": {
+      "bullets": [
+        {
+          "id": "b000001",
+          "section": "strategies_and_hard_rules",
+          "content": "Always authenticate with the correct app before retrieving relationship data\n- When you need to identify relationships (e.g., coworkers), always authenticate with the Phone app and use its `search_contacts` API with the `relationship` parameter set to 'coworker' to retrieve the list of coworkers' email addresses. This ensures accurate filtering of transactions and prevents incorrect actions on non-related transactions.",
+          "helpful": 0,
+          "harmful": 0,
+          "neutral": 0
+        },
+        {
+          "id": "b000002",
+          "section": "verification_checklist",
+          "content": "Verify authentication status before accessing relationship data\n- Before using any API that requires authentication (e.g., `search_contacts` in the Phone app), ensure that you have successfully logged in and obtained a valid access token. If authentication fails, retry with the correct credentials or investigate the cause of the failure.",
+          "helpful": 0,
+          "harmful": 0,
+          "neutral": 0
+        },
+        {
+          "id": "b000003",
+          "section": "apis_to_use_for_specific_information",
+          "content": "Venmo transaction structure: When retrieving Venmo transactions, ensure you filter by the `sender.email` field to identify transactions from specific users. The `show_transactions` API returns a list of transactions with sender and receiver details, including `sender.email` and `receiver.email` fields.",
+          "helpful": 0,
+          "harmful": 0,
+          "neutral": 0
+        },
+        {
+          "id": "b000004",
+          "section": "verification_checklist",
+          "content": "Verify sender email filtering: When filtering transactions from specific users (e.g., roommates), always verify that the filtering logic correctly checks the `sender.email` field against the list of known roommate emails to ensure only relevant transactions are processed.",
+          "helpful": 0,
+          "harmful": 0,
+          "neutral": 0
+        },
+        {
+          "id": "b000005",
+          "section": "verification_checklist",
+          "content": "Filter files by the current year when the task explicitly asks for data from a specific timeframe\n- When retrieving files (e.g., electricity bills) for a specific year (e.g., 'this year'), always parse the year from the file name or metadata and compare it to the current year before including the file in calculations. This ensures that only relevant files are processed and prevents the inclusion of outdated data.",
+          "helpful": 0,
+          "harmful": 0,
+          "neutral": 0
+        },
+        {
+          "id": "b000006",
+          "section": "verification_checklist",
+          "content": "Use reliable string operations to extract structured data from file content\n- When parsing file content for structured data (e.g., total amounts from bills), use consistent and reliable string operations (e.g., splitting on known patterns like 'Total Amount => ') to extract the required data. Always validate the extracted data to ensure it matches the expected format and handle edge cases (e.g., missing or malformed data).",
+          "helpful": 0,
+          "harmful": 0,
+          "neutral": 0
+        },
+        {
+          "id": "b000007",
+          "section": "verification_checklist",
+          "content": "Filter payment requests by status when required: When retrieving payment requests (e.g., for refunding), always use the appropriate API (e.g., `show_sent_payment_requests`) with the `status='approved'` filter to ensure only the relevant transactions are processed. This ensures that only approved requests are considered for actions like refunding.",
+          "helpful": 0,
+          "harmful": 0,
+          "neutral": 0
+        },
+        {
+          "id": "b000008",
+          "section": "verification_checklist",
+          "content": "Iterate over lists when API parameters expect single values: When an API expects a single value (e.g., `user_email`), and you have a list of values (e.g., multiple roommate emails), iterate over the list and make separate API calls for each value. This ensures that all relevant data is retrieved and prevents incomplete results.",
+          "helpful": 0,
+          "harmful": 0,
+          "neutral": 0
+        },
+        {
+          "id": "b000009",
+          "section": "apis_to_use_for_specific_information",
+          "content": "Use the `min_created_at` parameter with ISO 8601 date format: When filtering Venmo transactions by a specific date (e.g., 'since March 1st of this year'), always use the `min_created_at` parameter with the date in 'YYYY-MM-DD' format (e.g., '2023-03-01'). This ensures accurate filtering of transactions based on the specified timeframe.",
+          "helpful": 0,
+          "harmful": 0,
+          "neutral": 0
+        }
+      ],
+      "next_id": 10
+    }
+  },
+  "score": 0.5,
+  "best_epoch": 1,
+  "stop_reason": "epoch_limit",
+  "status": "complete",
+  "history": [
+    {
+      "epoch": 1,
+      "status": "complete",
+      "val_score": 0.5,
+      "playbook_digest": "56c253dccd05b8e7cca68730830e20e3d9dd055ac4aff64a8e2c166e44e9e71f",
+      "item_failures": 0,
+      "item_capacity_rejections": 0
+    }
+  ],
+  "bullets": 9,
+  "rendered_bytes": 3843,
+  "playbook_digest": "56c253dccd05b8e7cca68730830e20e3d9dd055ac4aff64a8e2c166e44e9e71f",
+  "rv_config": {
+    "regression_k": 2,
+    "regression_mode": "after_only",
+    "verify_retries": 0,
+    "admission": "replay",
+    "admission_rate": null,
+    "anti_memorization_ngram": 8,
+    "number_filter": false,
+    "max_replay_calls": 100,
+    "seed": 20261201
+  },
+  "rv_summary": {
+    "items_with_decisions": 12,
+    "decisions": {
+      "accepted": 7,
+      "rejected_verification": 5,
+      "rejected_unverified": 0,
+      "rejected_random": 0,
+      "no_content_change": 0,
+      "rejected_capacity": 0
+    },
+    "gated_proposals": 12,
+    "acceptance_rate": 0.5833333333333334,
+    "first_attempt_outcomes": {
+      "passed": 7,
+      "source_not_improved": 2,
+      "regression": 3
+    },
+    "final_attempt_outcomes": {
+      "passed": 7,
+      "source_not_improved": 2,
+      "regression": 3
+    },
+    "retries_used": 0,
+    "accepted_on_retry": 0,
+    "retry_failures": {},
+    "unverified": {},
+    "replay_rollout_mismatches": 0,
+    "replay_calls": 41
+  },
+  "stage1_context_trims": 0,
+  "stage1_context_trim_details": [],
+  "learning_seconds": 8675.204482175992,
+  "ledger_snapshot": {
+    "currency": "CNY",
+    "budget": null,
+    "max_requests": 40000,
+    "halt_reason": null,
+    "accounted_cost": 0.0,
+    "requests": 1807,
+    "by_status": {
+      "complete": {
+        "requests": 1807,
+        "accounted_cost": 0.0
+      }
+    },
+    "pricing_status": "local_no_api_charge",
+    "token_usage": {
+      "prompt_tokens": 14904669,
+      "completion_tokens": 182905,
+      "total_tokens": 15087574
+    },
+    "missing_usage_requests": 0,
+    "token_usage_scope": "completed_responses_only; pending/rejected/uncertain requests excluded",
+    "backend": "local_openai",
+    "cost_scope": "API charges only; electricity and hardware cost not estimated"
+  },
+  "final_test_completed": false,
+  "original_model_reproduction": false
+}

@@ -1,0 +1,210 @@
+{
+  "utc": "2026-12-02T07:33:11.307299+00:00",
+  "arms": {
+    "rv_ace": {
+      "state": "complete",
+      "code_version": "pre-registered",
+      "val_score": 0.85,
+      "best_epoch": 1,
+      "bullets": 11,
+      "rendered_bytes": 5421,
+      "admission_rate": null,
+      "rv_summary": {
+        "items_with_decisions": 80,
+        "decisions": {
+          "accepted": 27,
+          "rejected_verification": 24,
+          "rejected_random": 0,
+          "no_content_change": 29,
+          "rejected_capacity": 0
+        },
+        "gated_proposals": 51,
+        "acceptance_rate": 0.5294117647058824,
+        "first_attempt_outcomes": {
+          "source_not_improved": 16,
+          "memorization_filter": 11,
+          "passed": 22,
+          "regression": 2
+        },
+        "final_attempt_outcomes": {
+          "source_not_improved": 15,
+          "memorization_filter": 7,
+          "passed": 27,
+          "regression": 2
+        },
+        "retries_used": 26,
+        "accepted_on_retry": 5,
+        "retry_failures": {
+          "no_content_change": 3
+        },
+        "replay_rollout_mismatches": 0,
+        "replay_calls": 492
+      }
+    },
+    "rv_no_regression": {
+      "state": "complete",
+      "code_version": "pre-registered",
+      "val_score": 0.9,
+      "best_epoch": 2,
+      "bullets": 11,
+      "rendered_bytes": 8212,
+      "admission_rate": null,
+      "rv_summary": {
+        "items_with_decisions": 80,
+        "decisions": {
+          "accepted": 45,
+          "rejected_verification": 22,
+          "rejected_random": 0,
+          "no_content_change": 13,
+          "rejected_capacity": 0
+        },
+        "gated_proposals": 67,
+        "acceptance_rate": 0.6716417910447762,
+        "first_attempt_outcomes": {
+          "source_not_improved": 16,
+          "memorization_filter": 13,
+          "passed": 38
+        },
+        "final_attempt_outcomes": {
+          "source_not_improved": 14,
+          "memorization_filter": 8,
+          "passed": 45
+        },
+        "retries_used": 22,
+        "accepted_on_retry": 7,
+        "retry_failures": {
+          "no_content_change": 7
+        },
+        "replay_rollout_mismatches": 0,
+        "replay_calls": 146
+      }
+    },
+    "rv_no_retry": {
+      "state": "complete",
+      "code_version": "pre-registered",
+      "val_score": 0.8,
+      "best_epoch": 1,
+      "bullets": 9,
+      "rendered_bytes": 5713,
+      "admission_rate": null,
+      "rv_summary": {
+        "items_with_decisions": 80,
+        "decisions": {
+          "accepted": 32,
+          "rejected_verification": 28,
+          "rejected_random": 0,
+          "no_content_change": 20,
+          "rejected_capacity": 0
+        },
+        "gated_proposals": 60,
+        "acceptance_rate": 0.5333333333333333,
+        "first_attempt_outcomes": {
+          "source_not_improved": 15,
+          "memorization_filter": 10,
+          "passed": 32,
+          "regression": 3
+        },
+        "final_attempt_outcomes": {
+          "source_not_improved": 15,
+          "memorization_filter": 10,
+          "passed": 32,
+          "regression": 3
+        },
+        "retries_used": 0,
+        "accepted_on_retry": 0,
+        "retry_failures": {},
+        "replay_rollout_mismatches": 0,
+        "replay_calls": 554
+      }
+    },
+    "rv_no_filter": {
+      "state": "complete",
+      "code_version": [
+        "amendment-1"
+      ],
+      "val_score": 0.85,
+      "best_epoch": 2,
+      "bullets": 1,
+      "rendered_bytes": 8004,
+      "admission_rate": null,
+      "rv_summary": {
+        "items_with_decisions": 80,
+        "decisions": {
+          "accepted": 28,
+          "rejected_verification": 30,
+          "rejected_unverified": 3,
+          "rejected_random": 0,
+          "no_content_change": 19,
+          "rejected_capacity": 0
+        },
+        "gated_proposals": 61,
+        "acceptance_rate": 0.45901639344262296,
+        "first_attempt_outcomes": {
+          "source_not_improved": 13,
+          "passed": 24,
+          "regression": 21,
+          "replay_unavailable": 1
+        },
+        "final_attempt_outcomes": {
+          "source_not_improved": 13,
+          "passed": 28,
+          "regression": 17,
+          "replay_unavailable": 1
+        },
+        "retries_used": 34,
+        "accepted_on_retry": 4,
+        "retry_failures": {},
+        "unverified": {
+          "replay_unavailable": 1,
+          "curator_output_invalid": 2
+        },
+        "replay_rollout_mismatches": 0,
+        "replay_calls": 744
+      }
+    },
+    "rv_random": {
+      "state": "complete",
+      "code_version": "pre-registered",
+      "val_score": 0.8,
+      "best_epoch": 2,
+      "bullets": 7,
+      "rendered_bytes": 11879,
+      "admission_rate": 0.5294117647058824,
+      "rv_summary": {
+        "items_with_decisions": 80,
+        "decisions": {
+          "accepted": 42,
+          "rejected_verification": 0,
+          "rejected_random": 36,
+          "no_content_change": 0,
+          "rejected_capacity": 2
+        },
+        "gated_proposals": 78,
+        "acceptance_rate": 0.5384615384615384,
+        "first_attempt_outcomes": {},
+        "final_attempt_outcomes": {},
+        "retries_used": 0,
+        "accepted_on_retry": 0,
+        "retry_failures": {},
+        "replay_rollout_mismatches": 0,
+        "replay_calls": 80
+      }
+    }
+  },
+  "stage1_gate": {
+    "acceptance_rate": 0.5294117647058824,
+    "band": [
+      0.1,
+      0.9
+    ],
+    "pass": true
+  },
+  "selfcheck": {
+    "pass": {
+      "gpu0": true,
+      "gpu1": true
+    },
+    "identical_across_servers": true
+  },
+  "test_barrier_written": false
+}

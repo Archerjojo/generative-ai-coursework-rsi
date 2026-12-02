@@ -600,3 +600,108 @@ def test_adopt_amendment_touches_only_the_code_hash(tmp_path):
     assert analysis["metrics"]["combined"]["rv_ace"] == analysis["metrics"]["combined"]["ace"]
     same = [row for row in analysis["comparisons"] if row["reference"] == "ace"]
     assert all(row["tgc_diff_pp"] == 0 and row["improved"] == row["regressed"] == 0 for row in same)
+
+
+# ---------------------------------------------------------------- AppWorld Stage 3 resilience
+
+def test_appworld_role_single_message_trimmer_preserves_header_and_fits_budget():
+    import run_appworld
+    from types import SimpleNamespace
+    from rsi.ace import Playbook
+    from rsi.ace_appworld import build_role_messages
+    from rsi.appworld_conversation import training_conversation
+
+    traj = [
+        {"steps": i + 1, "done": i == 9, "code": f"print({i})",
+         "assistant_text": f"Step {i} checking venmo contacts.\n```python\nprint({i})\n```",
+         "observation": f"REP_OBS_{i}_" + ("x" * 2400)}
+        for i in range(10)
+    ]
+    raw = {
+        "id": "afc0fce_3", "task_id": "afc0fce_3", "split": "train",
+        "query": "Find roommate transactions.",
+        "reference_solution": "GT_MARKER_CODE = 12345",
+        "report": "REPORT_MARKER_FAIL_9",
+        "score": 0.0, "success": False, "steps": len(traj), "context_digest": "a" * 64,
+        "solver_initial_messages": [
+            {"role": "user", "content": "Demo intro"},
+            {"role": "user", "content": "Using these APIs, now generate code to solve the actual task:\nTask: Find roommate transactions."},
+        ],
+        "trajectory": traj,
+    }
+    rollout = training_conversation(raw, record_id="c" * 64)
+    msgs = build_role_messages("reflector", rollout, Playbook())
+    assert len(msgs) == 1 and run_appworld.CONVERSATION_HEADER in msgs[0]["content"]
+
+    class FakeClient:
+        config = SimpleNamespace(context_limit_tokens=10_000, max_output_tokens=2_000)
+
+        @staticmethod
+        def _input_tokens(messages):
+            # Deterministic 3-chars-per-token proxy (~10k tokens for ~30k chars)
+            return sum(len(m["content"]) for m in messages) // 3
+
+    orig_tokens = FakeClient._input_tokens(msgs)
+    assert orig_tokens > 8_000
+    fitted, info = run_appworld.fit_role_messages_to_context(FakeClient(), msgs)
+    assert info["trimmer"] == "role_single_message"
+    assert info["trimmed_tokens"] <= info["max_input_tokens"] == 8_000
+    assert info["actions"] and all(a.startswith("elide_role_obs[") for a in info["actions"])
+    # Header (prompt template, GT code, test report) is untouched byte-for-byte.
+    orig_header = msgs[0]["content"].split(run_appworld.CONVERSATION_HEADER, 1)[0]
+    fitted_header = fitted[0]["content"].split(run_appworld.CONVERSATION_HEADER, 1)[0]
+    assert fitted_header == orig_header
+    assert "GT_MARKER_CODE = 12345" in fitted_header and "REPORT_MARKER_FAIL_9" in fitted_header
+    assert "[NOT SHOWN FOR BREVITY]" in fitted[0]["content"]
+    # Terminal step observation is kept while earlier ones were elided.
+    assert "REP_OBS_9_" in fitted[0]["content"]
+
+
+def test_appworld_resilient_learner_turns_role_failures_into_rejected_unverified(tmp_path):
+    import run_appworld
+    from rsi.ace import ACEConfig
+
+    learner_cls = run_appworld.make_appworld_resilient_learner_cls(RVAddOnlyLearner)
+    examples = [
+        {"id": "t1", "split": "train", "needs": "R1"},
+        {"id": "t2", "split": "train", "needs": "R2"},
+        {"id": "t3", "split": "train", "needs": "R3"},
+    ]
+
+    class FaultyRoleModel:
+        def __init__(self):
+            self.step = 0
+
+        def __call__(self, *, model, messages):
+            self.step += 1
+            if self.step == 1:
+                # Item 0 Reflector hits ProviderError (e.g. unrecoverable overflow / truncation)
+                raise ProviderError("Local response did not finish normally; saved response is not usable")
+            if self.step == 2:
+                # Item 1 Reflector succeeds...
+                return json.dumps(native_reflection())
+            if self.step == 3:
+                # ...but Item 1 Curator returns malformed JSON (rejected without retry)
+                return "{not valid json"
+            if self.step == 4:
+                # Item 2 Reflector + Curator succeed normally
+                return json.dumps(native_reflection())
+            return json.dumps(native_add("R3"))
+
+    world = World()
+    config = ACEConfig(epochs=1, max_reflection_attempts=1, max_curator_attempts=1, max_consecutive_failures=1)
+    rv = RVConfig(regression_k=2, regression_mode="after_only", verify_retries=0, number_filter=False)
+    learner = learner_cls(config, FaultyRoleModel(), lambda ex, pb: view(f"Do task {ex['id']}"),
+                          lambda pb: float(len(pb.bullets)), tmp_path, rv_config=rv, replay=world.replay)
+    result = learner.run(examples, "task")
+    assert result.stop_reason == "epoch_limit"
+    assert result.history[0]["item_failures"] == 0
+    assert [b.content for b in result.playbook.bullets] == ["R3"]
+    d0, d1, d2 = decision(tmp_path, 0), decision(tmp_path, 1), decision(tmp_path, 2)
+    assert (d0["decision"], d0["unverified_reason"]) == ("rejected_unverified", "reflector_unavailable")
+    assert (d1["decision"], d1["unverified_reason"]) == ("rejected_unverified", "curator_output_invalid")
+    assert d2["decision"] == "accepted"
+    summary = summarize_decisions(tmp_path)
+    assert summary["items_with_decisions"] == 3
+    assert summary["decisions"]["rejected_unverified"] == 2
+    assert summary["unverified"] == {"reflector_unavailable": 1, "curator_output_invalid": 1}

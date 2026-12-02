@@ -1,0 +1,23 @@
+{
+  "status": "complete",
+  "artifact": {
+    "kind": "ace",
+    "playbook": {
+      "bullets": [
+        {
+          "id": "b000018",
+          "section": "H",
+          "content": "Differentiate between 'maximum' and 'current' borrowing capacity when selecting the appropriate tag. 'LineOfCreditFacilityCurrentBorrowingCapacity' refers to the available amount at a specific point in time, while 'LineOfCreditFacilityMaximumBorrowingCapacity' refers to the upper limit of the facility. Pay close attention to the exact wording in the sentence, such as 'total availability' or 'amounts were available for borrowing,' which indicate the current borrowing capacity rather than the maximum capacity. Differentiate between the stated interest rate and the basis spread on a variable rate when selecting the appropriate tag. The 'DebtInstrumentInterestRateStatedPercentage' tag is used for explicit interest rate percentages, while 'DebtInstrumentBasisSpreadOnVariableRate1' is for the basis spread on a variable rate. Ensure that the selected tag directly corresponds to the entity being described, such as using 'DebtInstrumentFaceAmount' for principal amounts of debt or 'DebtInstrumentUnamortizedDiscount' for unamortized discounts on debt instruments. Differentiate between the notional amount of a derivative and the face amount of a debt instrument when selecting the appropriate tag.",
+          "helpful": 18,
+          "harmful": 0,
+          "neutral": 6
+        }
+      ],
+      "next_id": 21
+    }
+  },
+  "origin": "frozen artefact of the original formal FiNER study",
+  "best_epoch": 1,
+  "best_iteration": null,
+  "validation_score": 0.8
+}

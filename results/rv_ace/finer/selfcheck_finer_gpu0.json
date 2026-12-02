@@ -1,0 +1,156 @@
+{
+  "utc": "2026-12-01T06:49:56.569868+00:00",
+  "tag": "gpu0",
+  "base_url": "http://127.0.0.1:8768/v1",
+  "items": 5,
+  "pairs": 10,
+  "identical_pairs": 10,
+  "cache_hits": 0,
+  "pass": true,
+  "runs": [
+    [
+      {
+        "playbook": "empty",
+        "id": "165",
+        "score": 0.0,
+        "raw_sha256": "3c0807851098e01a1942c246f334416c2f99b251d43f4311d41e0e91ca20b621",
+        "cache_hit": false
+      },
+      {
+        "playbook": "empty",
+        "id": "42",
+        "score": 0.0,
+        "raw_sha256": "5f8a03041846f5fc661463010d34f78c7a0a96ff25a9b267cdf4f97530254a6e",
+        "cache_hit": false
+      },
+      {
+        "playbook": "empty",
+        "id": "2",
+        "score": 0.0,
+        "raw_sha256": "8d7c43c26c2f73d1f498e806de1e798074f99f06d2ad9facb6c93219024a2d8d",
+        "cache_hit": false
+      },
+      {
+        "playbook": "empty",
+        "id": "178",
+        "score": 0.0,
+        "raw_sha256": "76d9044a33a429dba5f6773de823b30ff96accb3369aadd1ebbda499c7b30de0",
+        "cache_hit": false
+      },
+      {
+        "playbook": "empty",
+        "id": "143",
+        "score": 1.0,
+        "raw_sha256": "b8e27955bb876d4c3ddde9477ebf5c5c9ab7d6d01e788be8c63085f11b394110",
+        "cache_hit": false
+      },
+      {
+        "playbook": "published_ace",
+        "id": "165",
+        "score": 0.0,
+        "raw_sha256": "87f3f36ef8b947243f94bf0ded932622153609b9f8c8a64ea84aeefbfb6762c1",
+        "cache_hit": false
+      },
+      {
+        "playbook": "published_ace",
+        "id": "42",
+        "score": 1.0,
+        "raw_sha256": "13df132019a332ebef6aa9e2e7f1fb9c647e0f1bb9fd56a7571e033b8ffa1126",
+        "cache_hit": false
+      },
+      {
+        "playbook": "published_ace",
+        "id": "2",
+        "score": 1.0,
+        "raw_sha256": "8b5fb7f26b0a98d2bcad7604d966ac966894d4d5db6a4e4cc54a48af4e037ca4",
+        "cache_hit": false
+      },
+      {
+        "playbook": "published_ace",
+        "id": "178",
+        "score": 1.0,
+        "raw_sha256": "f27ab7b7fb67e4288b8ff221e3b8d755b0456aada46c1d4f8b079fd5a2e34d10",
+        "cache_hit": false
+      },
+      {
+        "playbook": "published_ace",
+        "id": "143",
+        "score": 1.0,
+        "raw_sha256": "a02ca2d5de7d269b9c76694bbad0e5a34bd0ddb5f9ed5862ff4dcbb77c95858b",
+        "cache_hit": false
+      }
+    ],
+    [
+      {
+        "playbook": "empty",
+        "id": "165",
+        "score": 0.0,
+        "raw_sha256": "3c0807851098e01a1942c246f334416c2f99b251d43f4311d41e0e91ca20b621",
+        "cache_hit": false
+      },
+      {
+        "playbook": "empty",
+        "id": "42",
+        "score": 0.0,
+        "raw_sha256": "5f8a03041846f5fc661463010d34f78c7a0a96ff25a9b267cdf4f97530254a6e",
+        "cache_hit": false
+      },
+      {
+        "playbook": "empty",
+        "id": "2",
+        "score": 0.0,
+        "raw_sha256": "8d7c43c26c2f73d1f498e806de1e798074f99f06d2ad9facb6c93219024a2d8d",
+        "cache_hit": false
+      },
+      {
+        "playbook": "empty",
+        "id": "178",
+        "score": 0.0,
+        "raw_sha256": "76d9044a33a429dba5f6773de823b30ff96accb3369aadd1ebbda499c7b30de0",
+        "cache_hit": false
+      },
+      {
+        "playbook": "empty",
+        "id": "143",
+        "score": 1.0,
+        "raw_sha256": "b8e27955bb876d4c3ddde9477ebf5c5c9ab7d6d01e788be8c63085f11b394110",
+        "cache_hit": false
+      },
+      {
+        "playbook": "published_ace",
+        "id": "165",
+        "score": 0.0,
+        "raw_sha256": "87f3f36ef8b947243f94bf0ded932622153609b9f8c8a64ea84aeefbfb6762c1",
+        "cache_hit": false
+      },
+      {
+        "playbook": "published_ace",
+        "id": "42",
+        "score": 1.0,
+        "raw_sha256": "13df132019a332ebef6aa9e2e7f1fb9c647e0f1bb9fd56a7571e033b8ffa1126",
+        "cache_hit": false
+      },
+      {
+        "playbook": "published_ace",
+        "id": "2",
+        "score": 1.0,
+        "raw_sha256": "8b5fb7f26b0a98d2bcad7604d966ac966894d4d5db6a4e4cc54a48af4e037ca4",
+        "cache_hit": false
+      },
+      {
+        "playbook": "published_ace",
+        "id": "178",
+        "score": 1.0,
+        "raw_sha256": "f27ab7b7fb67e4288b8ff221e3b8d755b0456aada46c1d4f8b079fd5a2e34d10",
+        "cache_hit": false
+      },
+      {
+        "playbook": "published_ace",
+        "id": "143",
+        "score": 1.0,
+        "raw_sha256": "a02ca2d5de7d269b9c76694bbad0e5a34bd0ddb5f9ed5862ff4dcbb77c95858b",
+        "cache_hit": false
+      }
+    ]
+  ]
+}

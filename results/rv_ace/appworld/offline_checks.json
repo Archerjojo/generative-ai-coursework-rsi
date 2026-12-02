@@ -1,0 +1,68 @@
+{
+  "status": "OFFLINE_VALIDATED",
+  "checked_utc": "2026-12-02T06:34:43.083089+00:00",
+  "model_calls": 0,
+  "plan_sha256": "d5cee00fe74f5702a838f58b2e489474741bf639c55a644afd06316c45b11e5a",
+  "tracker_check": [
+    {
+      "task_id": "d0b1f43_1",
+      "success": false,
+      "partial_score": 0.5
+    },
+    {
+      "task_id": "afc0fce_3",
+      "success": false,
+      "partial_score": 0.8888888888888888
+    },
+    {
+      "task_id": "afc0fce_1",
+      "success": false,
+      "partial_score": 0.7777777777777778
+    },
+    {
+      "task_id": "60d0b5b_2",
+      "success": false,
+      "partial_score": 0.8571428571428571
+    },
+    {
+      "task_id": "76f2c72_2",
+      "success": false,
+      "partial_score": 0.5
+    },
+    {
+      "task_id": "76f2c72_3",
+      "success": true,
+      "partial_score": 1.0
+    },
+    {
+      "task_id": "60d0b5b_1",
+      "success": true,
+      "partial_score": 1.0
+    },
+    {
+      "task_id": "afc0fce_2",
+      "success": false,
+      "partial_score": 0.7777777777777778
+    },
+    {
+      "task_id": "d0b1f43_3",
+      "success": true,
+      "partial_score": 1.0
+    },
+    {
+      "task_id": "d0b1f43_2",
+      "success": false,
+      "partial_score": 0.5
+    },
+    {
+      "task_id": "76f2c72_1",
+      "success": false,
+      "partial_score": 0.5
+    },
+    {
+      "task_id": "60d0b5b_3",
+      "success": false,
+      "partial_score": 0.5714285714285714
+    }
+  ]
+}

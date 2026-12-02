@@ -1,0 +1,176 @@
+{
+  "artifact": {
+    "kind": "ace",
+    "playbook": {
+      "bullets": [
+        {
+          "id": "b000001",
+          "section": "tagging_guidelines",
+          "content": "Distinguish between the interest rate and the interest expense when tagging entities. The interest rate is a percentage applied to a debt instrument, while the interest expense is the actual cost incurred.",
+          "helpful": 26,
+          "harmful": 0,
+          "neutral": 0
+        },
+        {
+          "id": "b000002",
+          "section": "tagging_guidelines",
+          "content": "Pay close attention to the specific entity being tagged. In this case, the entity '5%' refers to the interest rate, not the expense itself.",
+          "helpful": 26,
+          "harmful": 0,
+          "neutral": 0
+        },
+        {
+          "id": "b000003",
+          "section": "tagging_guidelines",
+          "content": "Consider the context of the entity within the sentence. The entity '5%' is part of a range of interest rates applied to advances, which are debt instruments, making 'DebtInstrumentInterestRateStatedPercentage' the most appropriate tag.",
+          "helpful": 25,
+          "harmful": 0,
+          "neutral": 1
+        },
+        {
+          "id": "b000004",
+          "section": "tagging_guidelines",
+          "content": "Distinguish between interest rates, interest expenses, and discounts on debt instruments when selecting the appropriate tag. The interest rate is a percentage applied to a debt instrument, while the interest expense is the actual cost incurred. A discount on a debt instrument refers to a reduction in its value and is represented by tags such as 'DebtInstrumentUnamortizedDiscount'. Additionally, ensure that specific tags like 'LineOfCreditFacilityMaximumBorrowingCapacity' are used when the context clearly indicates a specific capacity or amount related to a financial facility. Use the most specific tag available that matches the entity's context, especially when the entity refers to a specific amount or capacity related to a financial facility, or when the entity refers to a basis spread on a variable rate, such as 'DebtInstrumentBasisSpreadOnVariableRate1'. Pay close attention to the context of the entity within the sentence. If the entity refers to a margin or spread applied to a variable rate (e.g., LIBOR or ABR), it should be tagged with 'DebtInstrumentBasisSpreadOnVariableRate1', not 'DebtInstrumentInterestRateStatedPercentage'.",
+          "helpful": 19,
+          "harmful": 0,
+          "neutral": 6
+        },
+        {
+          "id": "b000005",
+          "section": "tagging_guidelines",
+          "content": "Use the most specific tag available that matches the entity's context, especially when the entity refers to a specific amount or capacity related to a financial facility. For example, 'LineOfCreditFacilityCurrentBorrowingCapacity' is more specific than 'LineOfCredit' and should be used when the context clearly indicates the current borrowing capacity of a facility, such as the amount that can be borrowed in a single drawing. Pay close attention to the specific wording in the sentence. The phrase 'available for borrowing' indicates current capacity, not the maximum limit.",
+          "helpful": 23,
+          "harmful": 0,
+          "neutral": 1
+        },
+        {
+          "id": "b000006",
+          "section": "tagging_guidelines",
+          "content": "Use the most specific tag available that matches the entity's context, especially when the entity refers to a specific amount or capacity related to a financial facility. For example, 'DebtInstrumentFaceAmount' is more specific than 'LongTermDebt' and should be used when the context clearly indicates the principal amount of a debt instrument. Additionally, ensure that specific tags like 'LineOfCreditFacilityCurrentBorrowingCapacity' are used when the context clearly indicates the current borrowing capacity of a facility, such as the amount that can be borrowed in a single drawing. Pay close attention to the specific wording in the sentence. The phrase 'available for borrowing' indicates current capacity, not the maximum limit.",
+          "helpful": 19,
+          "harmful": 0,
+          "neutral": 1
+        },
+        {
+          "id": "b000007",
+          "section": "tagging_guidelines",
+          "content": "Distinguish between a basis spread on a variable rate and a stated interest rate when selecting the appropriate tag. A basis spread is an additional percentage added to a variable rate (e.g., LIBOR) and should be tagged with 'DebtInstrumentBasisSpreadOnVariableRate1'. The stated interest rate is a fixed percentage applied to a debt instrument and should be tagged with 'DebtInstrumentInterestRateStatedPercentage'. Pay close attention to the context of the entity within the sentence. If the entity refers to a margin or spread applied to a variable rate (e.g., LIBOR or ABR), it should be tagged with 'DebtInstrumentBasisSpreadOnVariableRate1', not 'DebtInstrumentInterestRateStatedPercentage'. Use the most specific tag available that matches the entity's context, especially when the entity refers to a basis spread on a variable rate, a stated interest rate, or a specific amount or capacity related to a financial facility.",
+          "helpful": 11,
+          "harmful": 0,
+          "neutral": 5
+        },
+        {
+          "id": "b000008",
+          "section": "tagging_guidelines",
+          "content": "Distinguish between a redemption price percentage, interest rate, and interest expense when selecting the appropriate tag. Use the most specific tag available that matches the entity's context, especially when the entity refers to a specific percentage related to the redemption price of a debt instrument. For example, 'DebtInstrumentRedemptionPricePercentage' is more specific than general tags and should be used when the context clearly indicates the redemption price percentage of a debt instrument. Additionally, ensure that specific tags like 'DebtInstrumentInterestRateStatedPercentage' are used when the context clearly indicates a fixed interest rate applied to a debt instrument, not a variable rate or basis spread. Pay close attention to the context of the entity within the sentence to determine the most appropriate tag.",
+          "helpful": 0,
+          "harmful": 0,
+          "neutral": 6
+        },
+        {
+          "id": "b000009",
+          "section": "tagging_guidelines",
+          "content": "Use specific tags for discounts on debt instruments, such as 'DebtInstrumentUnamortizedDiscount', when the context clearly indicates an unamortized discount. Pay close attention to the term 'discount' in the context of debt instruments, as it directly maps to specific tags like 'DebtInstrumentUnamortizedDiscount'.",
+          "helpful": 0,
+          "harmful": 0,
+          "neutral": 2
+        }
+      ],
+      "next_id": 10
+    }
+  },
+  "score": 0.8,
+  "best_epoch": 1,
+  "stop_reason": "epoch_limit",
+  "status": "complete",
+  "history": [
+    {
+      "epoch": 1,
+      "status": "complete",
+      "val_score": 0.8,
+      "playbook_digest": "5a9493d1ed7ffeb7128695561278b8507fed7eff6b7c3cd1054a01a361e48a3f",
+      "item_failures": 0,
+      "item_capacity_rejections": 0
+    },
+    {
+      "epoch": 2,
+      "status": "complete",
+      "val_score": 0.8,
+      "playbook_digest": "b602d0759e039da2d3e0fe16dc9bc45e3e247ee69f5e6d4412d353b1772168b4",
+      "item_failures": 0,
+      "item_capacity_rejections": 0
+    }
+  ],
+  "capacity_policy": "reject_update",
+  "item_capacity_rejections": 0,
+  "rv_config": {
+    "regression_k": 8,
+    "regression_mode": "exact",
+    "verify_retries": 0,
+    "admission": "replay",
+    "admission_rate": null,
+    "anti_memorization_ngram": 8,
+    "number_filter": true,
+    "max_replay_calls": 6000,
+    "seed": 20261201
+  },
+  "rv_summary": {
+    "items_with_decisions": 80,
+    "decisions": {
+      "accepted": 32,
+      "rejected_verification": 28,
+      "rejected_random": 0,
+      "no_content_change": 20,
+      "rejected_capacity": 0
+    },
+    "gated_proposals": 60,
+    "acceptance_rate": 0.5333333333333333,
+    "first_attempt_outcomes": {
+      "source_not_improved": 15,
+      "memorization_filter": 10,
+      "passed": 32,
+      "regression": 3
+    },
+    "final_attempt_outcomes": {
+      "source_not_improved": 15,
+      "memorization_filter": 10,
+      "passed": 32,
+      "regression": 3
+    },
+    "retries_used": 0,
+    "accepted_on_retry": 0,
+    "retry_failures": {},
+    "replay_rollout_mismatches": 0,
+    "replay_calls": 554
+  },
+  "bullets": 9,
+  "rendered_bytes": 5713,
+  "llm_calls": 160,
+  "generator_calls": 80,
+  "learning_seconds": 4493.945624848013,
+  "ledger_snapshot": {
+    "currency": "CNY",
+    "budget": null,
+    "max_requests": 20000,
+    "halt_reason": null,
+    "accounted_cost": 0.0,
+    "requests": 774,
+    "by_status": {
+      "complete": {
+        "requests": 774,
+        "accounted_cost": 0.0
+      }
+    },
+    "pricing_status": "local_no_api_charge",
+    "token_usage": {
+      "prompt_tokens": 2286763,
+      "completion_tokens": 140499,
+      "total_tokens": 2427262
+    },
+    "missing_usage_requests": 0,
+    "token_usage_scope": "completed_responses_only; pending/rejected/uncertain requests excluded",
+    "backend": "local_openai",
+    "cost_scope": "API charges only; electricity and hardware cost not estimated"
+  },
+  "final_test_completed": false
+}

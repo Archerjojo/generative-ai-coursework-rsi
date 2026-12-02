@@ -25,6 +25,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import time
@@ -223,6 +224,296 @@ def cmd_selfcheck(base: Path, orchestrator: Path, gpu: str, tasks: int, launch: 
 
 # ---------------------------------------------------------------- stage 1
 
+CONVERSATION_HEADER = "\n\n=== FULL CONVERSATION HISTORY ===\n"
+_CONVERSATION_ENTRY = re.compile(r"\[(\d+)\] (SYSTEM|USER|ASSISTANT): ")
+_ELIDED_OUTPUT = "Output:\n```\n[NOT SHOWN FOR BREVITY]```\n\n"
+
+
+def _split_conversation_blocks(history_text: str) -> list[tuple[int, str, str]]:
+    """Parse ``conversation_text()`` back into ordered ``(index, role, content)`` entries."""
+    matches = list(_CONVERSATION_ENTRY.finditer(history_text))
+    if not matches or matches[0].start() != 0:
+        return []
+    blocks: list[tuple[int, str, str]] = []
+    for pos, match in enumerate(matches):
+        start = match.end()
+        end = matches[pos + 1].start() if pos + 1 < len(matches) else len(history_text)
+        body = history_text[start:end]
+        if body.endswith("\n\n"):
+            body = body[:-2]
+        blocks.append((int(match.group(1)), match.group(2), body))
+    return blocks
+
+
+def _render_conversation_blocks(blocks: list[tuple[int, str, str]], *, trimmed_prefix: bool = False) -> str:
+    prefix = "[TRIMMED HISTORY]\n\n" if trimmed_prefix else ""
+    return CONVERSATION_HEADER + prefix + "".join(
+        f"[{idx}] {role}: {content}\n\n" for idx, role, content in blocks
+    )
+
+
+def fit_role_messages_to_context(
+    client: Any,
+    messages: list[dict[str, str]],
+    *,
+    obs_char_cap: int = 20_000,
+) -> tuple[list[dict[str, str]], dict[str, Any]]:
+    """Overflow-only deterministic trimmer for single-message AppWorld Reflector/Curator calls.
+
+    Strictly preserves the verbatim upstream prompt template, task query, ground-truth code,
+    test report, playbook and reflection above ``=== FULL CONVERSATION HISTORY ===``, and trims
+    only the appended solver conversation history using the same elision/truncation conventions
+    as upstream AppWorld/ACE until ``client._input_tokens(fitted) <= max_input_tokens``.
+    """
+    max_input = client.config.context_limit_tokens - client.config.max_output_tokens
+    orig_chars = sum(len(m["content"]) for m in messages)
+    actions: list[str] = []
+    if len(messages) != 1 or CONVERSATION_HEADER not in messages[0].get("content", ""):
+        cur_tokens = client._input_tokens(messages)
+        return [dict(m) for m in messages], {
+            "trimmer": "role_single_message",
+            "original_chars": orig_chars,
+            "trimmed_chars": orig_chars,
+            "trimmed_tokens": cur_tokens,
+            "max_input_tokens": max_input,
+            "actions": actions,
+        }
+
+    role_name = messages[0]["role"]
+    content = messages[0]["content"]
+    split_at = content.index(CONVERSATION_HEADER)
+    header = content[:split_at]
+    blocks = _split_conversation_blocks(content[split_at + len(CONVERSATION_HEADER):])
+    if not blocks:
+        cur_tokens = client._input_tokens(messages)
+        return [dict(m) for m in messages], {
+            "trimmer": "role_single_message",
+            "original_chars": orig_chars,
+            "trimmed_chars": orig_chars,
+            "trimmed_tokens": cur_tokens,
+            "max_input_tokens": max_input,
+            "actions": actions,
+        }
+
+    # Find the live task history boundary (after the initial instruction + few-shot demos).
+    marker = "Using these APIs, now generate code to solve the actual task:"
+    prompt_end = 1
+    for i, (_, block_role, body) in enumerate(blocks):
+        if block_role == "USER" and marker in body:
+            prompt_end = i + 1
+    prompt_blocks = list(blocks[:prompt_end])
+    history_blocks = list(blocks[prompt_end:])
+    trimmed_prefix = False
+
+    def is_output(block: tuple[int, str, str]) -> bool:
+        return block[1] == "USER" and block[2].startswith("Output:")
+
+    def build_messages() -> list[dict[str, str]]:
+        return [{"role": role_name, "content": header + _render_conversation_blocks(
+            prompt_blocks + history_blocks, trimmed_prefix=trimmed_prefix)}]
+
+    def shrink_output_body(body: str, limit: int) -> str:
+        inner = body
+        if inner.startswith("Output:\n```\n"):
+            inner = inner[len("Output:\n```\n"):]
+        elif inner.startswith("Output:\n"):
+            inner = inner[len("Output:\n"):]
+        if inner.endswith("```\n\n"):
+            inner = inner[:-len("```\n\n")]
+        elif inner.endswith("```"):
+            inner = inner[:-3]
+        return "Output:\n```\n" + inner[:max(0, limit)] + "\n[REST NOT SHOWN FOR BREVITY]```\n\n"
+
+    # Pre-cap any gigantic single observation before tokenizing.
+    for pos, block in enumerate(history_blocks):
+        if is_output(block) and len(block[2]) > 120_000:
+            history_blocks[pos] = (block[0], block[1], shrink_output_body(block[2], obs_char_cap))
+            actions.append(f"precap_role_obs[{block[0]}]->{obs_char_cap}c")
+
+    cur_tokens = client._input_tokens(build_messages())
+
+    # Stage 1: Elide older Output: observations in live history (oldest first), keeping the terminal one.
+    if cur_tokens > max_input:
+        for pos in range(len(history_blocks) - 1):
+            block = history_blocks[pos]
+            if is_output(block) and block[2] != _ELIDED_OUTPUT:
+                history_blocks[pos] = (block[0], block[1], _ELIDED_OUTPUT)
+                actions.append(f"elide_role_obs[{block[0]}]")
+                cur_tokens = client._input_tokens(build_messages())
+                if cur_tokens <= max_input:
+                    break
+
+    # Stage 2: Also elide few-shot demo observations if live Output: elision was not enough.
+    if cur_tokens > max_input:
+        for pos in range(len(prompt_blocks)):
+            block = prompt_blocks[pos]
+            if is_output(block) and block[2] != _ELIDED_OUTPUT:
+                prompt_blocks[pos] = (block[0], block[1], _ELIDED_OUTPUT)
+                actions.append(f"elide_demo_obs[{block[0]}]")
+                cur_tokens = client._input_tokens(build_messages())
+                if cur_tokens <= max_input:
+                    break
+
+    # Stage 3: Drop oldest live history turns (assistant+user pairs), keeping at least the final turn.
+    while cur_tokens > max_input and len(history_blocks) > 2:
+        dropped = history_blocks[:2]
+        history_blocks = history_blocks[2:]
+        trimmed_prefix = True
+        actions.append(f"drop_role_turn[{dropped[0][0]}..{dropped[-1][0]}]")
+        cur_tokens = client._input_tokens(build_messages())
+
+    # Stage 4: Drop few-shot demo turns in the conversation transcript (never touching header/GT/report).
+    while cur_tokens > max_input and len(prompt_blocks) > 1:
+        dropped_block = prompt_blocks.pop(1)
+        trimmed_prefix = True
+        actions.append(f"drop_demo_block[{dropped_block[0]}]")
+        cur_tokens = client._input_tokens(build_messages())
+
+    # Stage 5: Binary-search truncate remaining conversation history tail as a last resort.
+    fitted = build_messages()
+    if cur_tokens > max_input:
+        tail = fitted[0]["content"][len(header):]
+        lo, hi = 0, len(tail)
+        best_content = header + CONVERSATION_HEADER + "[TRIMMED HISTORY]\n\n"
+        best_tokens = client._input_tokens([{"role": role_name, "content": best_content}])
+        if best_tokens <= max_input:
+            while hi - lo > 256:
+                mid = (lo + hi) // 2
+                cand = header + CONVERSATION_HEADER + "[TRIMMED HISTORY]\n\n" + tail[-mid:] if mid else best_content
+                toks = client._input_tokens([{"role": role_name, "content": cand}])
+                if toks <= max_input:
+                    best_content, best_tokens = cand, toks
+                    lo = mid
+                else:
+                    hi = mid - 1
+            fitted = [{"role": role_name, "content": best_content}]
+            cur_tokens = best_tokens
+            actions.append(f"bsearch_role_tail->{lo}c")
+
+    info = {
+        "trimmer": "role_single_message",
+        "original_chars": orig_chars,
+        "trimmed_chars": sum(len(m["content"]) for m in fitted),
+        "trimmed_tokens": cur_tokens,
+        "max_input_tokens": max_input,
+        "actions": actions,
+    }
+    return fitted, info
+
+
+def fit_stage1_messages_to_context(orch, client: Any, messages: list[dict[str, str]]) -> tuple[list[dict[str, str]], dict[str, Any]]:
+    """Dispatch overflow-only trimming between single-message learning roles and multi-turn solver rollouts."""
+    if len(messages) == 1 and CONVERSATION_HEADER in messages[0].get("content", ""):
+        return fit_role_messages_to_context(client, messages)
+    fitted, info = orch._fit_stage2_messages_to_context(client, messages)
+    return fitted, {"trimmer": "solver_multi_turn", **info}
+
+
+def make_appworld_resilient_learner_cls(base_cls):
+    """Subclass ``RVAddOnlyLearner`` locally so AppWorld Reflector/Curator failures become
+    ``rejected_unverified`` without modifying ``rv_ace.py`` (preserving FiNER amendment-1 hashes)
+    or ``src/rsi/`` (preserving registered formal study hashes).
+    """
+    from rsi.ace import ACECapacityError, ACEError, ACEStop
+    from rsi.client import ProviderError
+
+    class ResilientRVAddOnlyLearner(base_cls):
+        _REFLECTION_UNVERIFIED_KEY = "_rv_appworld_reflection_unverified"
+
+        def _reflection(self, directory, task, rollout, playbook, *, cache_only=False):
+            try:
+                return super()._reflection(directory, task, rollout, playbook, cache_only=cache_only)
+            except ACEStop:
+                raise
+            except ProviderError as exc:
+                if cache_only:
+                    raise
+                return {
+                    self._REFLECTION_UNVERIFIED_KEY: {
+                        "reason": "reflector_unavailable",
+                        "stage": "reflector",
+                        "error_class": type(exc).__name__,
+                    }
+                }
+            except ACEError as exc:
+                if cache_only or str(exc) != "Native role response rejected without retry":
+                    raise
+                return {
+                    self._REFLECTION_UNVERIFIED_KEY: {
+                        "reason": "reflector_output_invalid",
+                        "stage": "reflector",
+                        "error_class": "ACEError",
+                    }
+                }
+
+        def _unverified_decision(self, directory, rollout, playbook, *, stage: str, error_class: str,
+                                 reason: str, extra: dict[str, Any]):
+            directory = Path(directory)
+            if self._rv_current is None or self._rv_current[0] != directory:
+                raise ACEError("Replay gate lost track of the current training example")
+            _, example, _ = self._rv_current
+            key = self._rv_key(example)
+            rollout_score = rollout.get("score")
+            numeric = not isinstance(rollout_score, bool) and isinstance(rollout_score, (int, float))
+            decision = {
+                "format_version": 2,
+                "example_key": key,
+                "admission": self.rv_config.admission,
+                "before_digest": playbook.digest,
+                "source_score_before": None,
+                "rollout_score": rollout_score if numeric else None,
+                "replay_matches_rollout": None,
+                "attempts": [],
+                **extra,
+                "unverified": {"stage": stage, "error_class": error_class},
+            }
+            # Preserve exact source observation for regression tracking if the item succeeded
+            # (or if the source replay was already cached before Curator failed).
+            observations: dict[str, float] = {}
+            if numeric and float(rollout_score) >= 1.0 - 1e-9:
+                observations[key] = float(rollout_score)
+            return self._rv_finish(
+                directory, decision, playbook,
+                kind="rejected_unverified", observations=observations, reason=reason,
+            )
+
+        def _update(self, directory, task, rollout, reflection, playbook):
+            if isinstance(reflection, dict) and self._REFLECTION_UNVERIFIED_KEY in reflection:
+                info = reflection[self._REFLECTION_UNVERIFIED_KEY]
+                return self._unverified_decision(
+                    directory, rollout, playbook,
+                    stage=info["stage"], error_class=info["error_class"], reason=info["reason"],
+                    extra={"reflector_outcome": info["reason"]},
+                )
+            try:
+                return super()._update(directory, task, rollout, reflection, playbook)
+            except ACEStop:
+                raise
+            except ProviderError as exc:
+                return self._unverified_decision(
+                    directory, rollout, playbook,
+                    stage="curator", error_class=type(exc).__name__, reason="curator_unavailable",
+                    extra={"curator_outcome": "provider_error"},
+                )
+            except ACEError as exc:
+                if str(exc) != "Native role response rejected without retry":
+                    raise
+                cause = getattr(exc, "__cause__", None)
+                if isinstance(cause, ACECapacityError):
+                    reason = "curator_capacity_exceeded"
+                    curator_outcome = "rejected_capacity"
+                else:
+                    reason = "curator_output_invalid"
+                    curator_outcome = "invalid_output"
+                return self._unverified_decision(
+                    directory, rollout, playbook,
+                    stage="curator", error_class=type(cause).__name__ if cause else "ACEError",
+                    reason=reason, extra={"curator_outcome": curator_outcome},
+                )
+
+    return ResilientRVAddOnlyLearner
+
+
 def run_rv_stage1(orch, gpu: str, resume: bool) -> dict[str, Any]:
     from rsi.ace import ACEConfig, ACEStop
     from rsi.client import BudgetExceeded, ProviderError
@@ -246,6 +537,7 @@ def run_rv_stage1(orch, gpu: str, resume: bool) -> dict[str, Any]:
                 "provider": {k: v for k, v in asdict(client.config).items() if k != "base_url"},
                 "source": exp.source, "implementation_hashes": implementation_hashes(),
                 "rv_config": asdict(rv_config), "rv_ace_sha256": sha(HERE / "rv_ace.py"),
+                "run_appworld_sha256": sha(Path(__file__).resolve()),
                 "train_ids": plan["train_ids"], "val_ids": plan["val_ids"], "test_ids": plan["test_ids"]}
     lock_run(ws, identity, resume=resume)
     if (ws / "result.json").exists() and read_json(ws / "result.json").get("status") == "complete":
@@ -256,13 +548,14 @@ def run_rv_stage1(orch, gpu: str, resume: bool) -> dict[str, Any]:
     original_completion = Experiment.completion
 
     def completion(self_exp, *, model, messages):
-        # 与阶段二相同的“仅溢出时”裁剪器：不溢出时消息原样发送
+        # 仅溢出时裁剪：求解器多轮历史沿用阶段二裁剪器，Reflector/Curator 单消息按对话历史段确定性裁剪；
+        # 不溢出时所有消息原样发送。
         try:
             return original_completion(self_exp, model=model, messages=messages)
         except ProviderError as exc:
             if not str(exc).startswith("Local context overflow:"):
                 raise
-            fitted, info = orch._fit_stage2_messages_to_context(self_exp.client, messages)
+            fitted, info = fit_stage1_messages_to_context(orch, self_exp.client, messages)
             trims.append(info)
             orch.log_event({"event": "rv_stage1_context_trimmed", "gpu": gpu, **info})
             return original_completion(self_exp, model=model, messages=fitted)
@@ -296,9 +589,13 @@ def run_rv_stage1(orch, gpu: str, resume: bool) -> dict[str, Any]:
                        capacity_policy="strict", max_reflection_attempts=1, max_curator_attempts=1,
                        max_consecutive_failures=1)
     started = time.monotonic()
-    learned = RVAddOnlyLearner(config, complete, generate, validate, ws / "learning",
-                               rv_config=rv_config, replay=replay).run(
-        exp.train_dicts(), task_spec=TASK_SPEC, resume=resume)
+    learner_cls = make_appworld_resilient_learner_cls(RVAddOnlyLearner)
+    try:
+        learned = learner_cls(config, complete, generate, validate, ws / "learning",
+                              rv_config=rv_config, replay=replay).run(
+            exp.train_dicts(), task_spec=TASK_SPEC, resume=resume)
+    finally:
+        Experiment.completion = original_completion
     good = learned.stop_reason in {"epoch_limit", "validation_patience"} and all(
         row.get("status") == "complete" and row.get("item_failures", 0) == 0 for row in learned.history)
     result = {"artifact": {"kind": "ace", "playbook": learned.playbook.to_dict()},
@@ -307,7 +604,9 @@ def run_rv_stage1(orch, gpu: str, resume: bool) -> dict[str, Any]:
               "bullets": len(learned.playbook.bullets),
               "rendered_bytes": len(learned.playbook.render().encode("utf-8")),
               "playbook_digest": learned.playbook.digest, "rv_config": asdict(rv_config),
-              "rv_summary": summarize_decisions(ws / "learning"), "stage1_context_trims": len(trims),
+              "rv_summary": summarize_decisions(ws / "learning"),
+              "stage1_context_trims": len(trims),
+              "stage1_context_trim_details": trims,
               "learning_seconds": time.monotonic() - started, "ledger_snapshot": client.ledger.summary(),
               "final_test_completed": False, "original_model_reproduction": False}
     atomic_json(ws / "result.json", result)

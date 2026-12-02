@@ -1,0 +1,103 @@
+{
+  "status": "complete",
+  "artifact": {
+    "kind": "ace",
+    "playbook": {
+      "bullets": [
+        {
+          "id": "b000025",
+          "section": "DebtInstrumentInterestRateStatedPercentage",
+          "content": "The tag 'DebtInstrumentInterestRateStatedPercentage' is appropriate for entities representing the stated interest rate on a specific debt instrument, such as a term loan facility or senior notes. This is particularly relevant when the entity is explicitly stated as the nominal or contractual interest rate, as seen in the example of '6%', '8%', and '8.375%' in the sentence provided. This tag is distinct from 'DebtInstrumentInterestRateEffectivePercentage', which refers to the effective interest rate after considering any discounts or premiums, and 'DebtWeightedAverageInterestRate', which refers to a weighted average across multiple instruments. The 'DebtInstrumentInterestRateStatedPercentage' is used when the rate is explicitly stated in the contract or agreement, such as in the case of the '8.375 % Senior Notes due 2022' in the sentence provided, where the rate is specified as '8.375%'. Additionally, this tag is suitable for entities like '8.375' in the sentence 'In May 2018, the Company redeemed $ 575 million aggregate principal amount of the 8.375 % senior notes due 2018', where the entity represents the stated interest rate of the specific debt instrument.",
+          "helpful": 0,
+          "harmful": 0,
+          "neutral": 0
+        },
+        {
+          "id": "b000026",
+          "section": "DebtInstrumentUnamortizedDiscount",
+          "content": "The tag 'DebtInstrumentUnamortizedDiscount' is appropriate for entities representing the unamortized discount on a specific debt instrument. This is particularly relevant when the entity is explicitly stated as the amount of the discount on a specific instrument, such as in the example of '$ 2.5 million' in the sentence provided. This tag is distinct from 'DebtInstrumentFaceAmount', which refers to the face amount of a specific debt instrument, and 'DebtInstrumentInterestRateStatedPercentage', which refers to the stated interest rate on a specific debt instrument. The 'DebtInstrumentUnamortizedDiscount' is used when the value represents the unamortized discount on a specific debt instrument, such as the 'discount of $ 2.5 million on the Term Loan' in the example provided.",
+          "helpful": 0,
+          "harmful": 0,
+          "neutral": 0
+        },
+        {
+          "id": "b000027",
+          "section": "LineOfCreditFacilityMaximumBorrowingCapacity",
+          "content": "The tag 'LineOfCreditFacilityMaximumBorrowingCapacity' is appropriate for entities representing the maximum borrowing capacity of a line of credit facility. This is particularly relevant when the entity is explicitly stated as the total available capacity under committed lines of credit, such as when the entity is explicitly stated as the total amount of credit lines at a specific point in time, as seen in the example of '$ 600 million' in the sentence provided. This tag is distinct from 'DebtInstrumentFaceAmount', which refers to the face amount of a specific debt instrument, and 'DebtInstrumentInterestRateStatedPercentage', which refers to the stated interest rate on a specific debt instrument. Additionally, 'LineOfCreditFacilityCurrentBorrowingCapacity' is appropriate for entities representing the current borrowing capacity of a line of credit facility, which is the amount currently available for borrowing under the facility. The distinction between 'LineOfCreditFacilityMaximumBorrowingCapacity' and 'LineOfCreditFacilityCurrentBorrowingCapacity' is crucial, as the former refers to the total available capacity, while the latter refers to the amount currently available for borrowing. Furthermore, 'DebtInstrumentFaceAmount' is not applicable for entities representing the maximum borrowing capacity of a line of credit facility, as it refers to the face amount of a specific debt instrument, not the total available capacity under a line of credit facility. However, when the entity represents the total available capacity after an increase, such as the '1,150,000' in the sentence provided, it is more accurately described by 'LineOfCreditFacilityMaximumBorrowingCapacity' rather than 'LineOfCreditFacilityCurrentBorrowingCapacity'. In the case of the entity '500' in the sentence 'At September 30 , 2018 , APS had two revolving credit facilities totaling $ 1 billion , including a $ 500 million credit facility that matures in June 2022 and the above - mentioned $ 500 million facility', the entity '500' represents the total available capacity of a specific line of credit facility, making 'LineOfCreditFacilityMaximumBorrowingCapacity' the appropriate tag rather than 'LineOfCreditFacilityCurrentBorrowingCapacity'.",
+          "helpful": 0,
+          "harmful": 0,
+          "neutral": 0
+        },
+        {
+          "id": "b000028",
+          "section": "DebtInstrumentFaceAmount",
+          "content": "The tag 'DebtInstrumentFaceAmount' is appropriate for entities representing the face amount of a specific debt instrument, such as a note or term loan. This is particularly relevant when the entity is explicitly stated as the aggregate principal amount of a specific debt instrument, as seen in the example of '$ 575.0 million' in the sentence provided. This tag is distinct from 'LineOfCreditFacilityMaximumBorrowingCapacity' which refers to the maximum borrowing capacity of a line of credit facility, and 'LongTermDebt' which refers to the total amount of long-term debt without specifying the particular instrument. Additionally, 'DebtInstrumentFaceAmount' is appropriate for entities representing the total amount of a specific debt instrument, such as a note, as seen in the example of '$ 782.5 million' in the sentence provided, where the entity is explicitly stated as the aggregate principal amount of the 2022 Notes or the aggregate principal amount of senior notes.",
+          "helpful": 0,
+          "harmful": 0,
+          "neutral": 0
+        },
+        {
+          "id": "b000029",
+          "section": "DebtInstrumentFairValue",
+          "content": "The tag 'DebtInstrumentFairValue' is appropriate for entities representing the fair value of a specific debt instrument, such as the Notes mentioned in the sentence. This is particularly relevant when the entity is explicitly stated as the estimated fair value of a specific debt instrument, as seen in the example of '$ 649.7 million' in the sentence provided. This tag is distinct from 'DebtInstrumentFaceAmount', which refers to the face amount of a specific debt instrument, and 'LongTermDebtFairValue', which refers to the fair value of long-term debt without specifying the particular instrument. The 'DebtInstrumentFairValue' is used when the value represents the fair value of a specific debt instrument, such as the 'Notes' in the example provided.",
+          "helpful": 0,
+          "harmful": 0,
+          "neutral": 0
+        },
+        {
+          "id": "b000030",
+          "section": "DebtInstrumentBasisSpreadOnVariableRate1",
+          "content": "The tag 'DebtInstrumentBasisSpreadOnVariableRate1' is appropriate for entities representing the basis spread on a variable rate debt instrument, such as the additional interest rate added to a benchmark rate (e.g., LIBOR) for borrowings under a revolving credit facility. This is particularly relevant when the entity is explicitly stated as the spread or margin added to a variable rate, as seen in the example of '2.00%' in the sentence provided. This tag is distinct from 'DebtInstrumentInterestRateStatedPercentage', which refers to the stated interest rate on a specific debt instrument, and 'LineOfCreditFacilityMaximumBorrowingCapacity', which refers to the maximum borrowing capacity of a line of credit facility. The 'DebtInstrumentBasisSpreadOnVariableRate1' is used when the value represents the spread or margin added to a variable rate, such as the '2.00%' in the sentence provided, which is added to the base rate for borrowings under the credit facility.",
+          "helpful": 0,
+          "harmful": 0,
+          "neutral": 0
+        },
+        {
+          "id": "b000031",
+          "section": "LongTermDebtFairValue",
+          "content": "The tag 'LongTermDebtFairValue' is appropriate for entities representing the fair value of long-term debt, such as the total estimated fair value of long-term financing instruments held by the Company. This is particularly relevant when the entity is explicitly stated as the estimated fair value of long-term debt, as seen in the example of '$ 0.7 billion' in the sentence provided. This tag is distinct from 'LongTermDebt', which refers to the total amount of long-term debt without specifying the fair value. The 'LongTermDebtFairValue' is used when the value represents the fair value of long-term debt, such as the '0.7 billion' in the example provided, which refers to the fair value of repurchase agreements and revolving credit facilities considered long-term.",
+          "helpful": 0,
+          "harmful": 0,
+          "neutral": 0
+        },
+        {
+          "id": "b000032",
+          "section": "LineOfCreditFacilityCurrentBorrowingCapacity",
+          "content": "The tag 'LineOfCreditFacilityCurrentBorrowingCapacity' is appropriate for entities representing the current borrowing capacity of a line of credit facility, which is the amount currently available for borrowing under the facility. This is particularly relevant when the entity is explicitly stated as the current available capacity, such as when the entity is explicitly stated as the amount currently available for borrowing under a line of credit facility, as seen in the example of '20,000' in the sentence provided. This tag is distinct from 'LineOfCreditFacilityMaximumBorrowingCapacity', which refers to the total available capacity under committed lines of credit, and 'DebtInstrumentFaceAmount', which refers to the face amount of a specific debt instrument.",
+          "helpful": 0,
+          "harmful": 0,
+          "neutral": 0
+        },
+        {
+          "id": "b000034",
+          "section": "DebtInstrumentBasisSpreadOnVariableRate1",
+          "content": "The tag 'DebtInstrumentBasisSpreadOnVariableRate1' is appropriate for entities representing the basis spread on a variable rate debt instrument, such as the additional interest rate added to a benchmark rate (e.g., LIBOR or ABR) for loans. This is particularly relevant when the entity is explicitly stated as a margin or spread range, as seen in the example of '1.00%' in the sentence provided. This tag is distinct from 'DebtInstrumentInterestRateStatedPercentage', which refers to the stated interest rate on a specific debt instrument, and 'LineOfCreditFacilityMaximumBorrowingCapacity', which refers to the maximum borrowing capacity of a line of credit facility. The 'DebtInstrumentBasisSpreadOnVariableRate1' is used when the value represents the spread or margin added to a variable rate, such as the '1.00%' in the sentence provided, which is part of the margin range for LIBOR loans.",
+          "helpful": 0,
+          "harmful": 0,
+          "neutral": 0
+        },
+        {
+          "id": "b000035",
+          "section": "DerivativeNotionalAmount",
+          "content": "The tag 'DerivativeNotionalAmount' is appropriate for entities representing the notional amount of a derivative instrument, such as interest rate swaps. This is particularly relevant when the entity is explicitly stated as the principal amount of the derivative, as seen in the example of '$ 300.0 million' in the sentence provided. This tag is distinct from 'DebtInstrumentFaceAmount', which refers to the face amount of a specific debt instrument, and 'LineOfCreditFacilityMaximumBorrowingCapacity', which refers to the maximum borrowing capacity of a line of credit facility. The 'DerivativeNotionalAmount' is used when the value represents the notional amount of a derivative instrument, such as the '300.0' in the example provided, which refers to the total notional of the Company's interest rate swaps.",
+          "helpful": 0,
+          "harmful": 0,
+          "neutral": 0
+        },
+        {
+          "id": "b000036",
+          "section": "LettersOfCreditOutstandingAmount",
+          "content": "The tag 'LettersOfCreditOutstandingAmount' is appropriate for entities representing the amount of outstanding letters of credit or guarantees under a credit facility. This is particularly relevant when the entity is explicitly stated as the amount of letters of credit or guarantees that are currently outstanding, as seen in the example of '$ 0.4 million' in the sentence provided. This tag is distinct from 'LineOfCreditFacilityMaximumBorrowingCapacity', which refers to the total available capacity under a line of credit facility, and 'LineOfCreditFacilityCurrentBorrowingCapacity', which refers to the amount currently available for borrowing under the facility. The 'LettersOfCreditOutstandingAmount' is used when the value represents the amount of letters of credit or guarantees that are currently outstanding, such as the '0.4' in the example provided, which refers to the USD value of bank guarantees outstanding under the credit facility.",
+          "helpful": 0,
+          "harmful": 0,
+          "neutral": 0
+        }
+      ],
+      "next_id": 37
+    }
+  },
+  "origin": "frozen artefact of the original formal FiNER study",
+  "best_epoch": 2,
+  "best_iteration": null,
+  "validation_score": 0.75
+}
