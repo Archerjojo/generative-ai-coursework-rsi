@@ -148,7 +148,8 @@ or with the tables in this paper.
 
 \subsection{Hardware and Runtime}
 
-All inference ran locally on two GPUs in BF16 with PyTorch scaled-dot-product
+All inference ran locally on two GPUs, an NVIDIA A100 80GB PCIe and an NVIDIA
+A800 80GB PCIe, in BF16 with PyTorch scaled-dot-product
 attention. The weights are frozen and identified by hash
 \path{40c069824f4251a91eefaf281ebe4c544efd3e18} (Qwen3-14B). Context is limited
 to 40{,}960 tokens with a maximum of 4{,}096 generated tokens per request, greedy
@@ -233,10 +234,14 @@ from an empty store under a new plan file (SHA-256 \texttt{d5cee00f}\ldots) with
 the same hypotheses and parameters, and its artefact was frozen at 10:03 UTC on
 2~December, before its test evaluation. Neither change fired in the restart.
 According to the run summary, the interrupted run had rejected both of its first
-two proposals, whereas the restart accepted the first. A change that never fires
-cannot alter a run, so this points to a difference between the two runs that we
-have not identified. \TODO{confirm against the decision records of the
-interrupted run}
+two proposals, whereas the restart accepted the first: replaying
+\texttt{afc0fce\_1} under the proposed playbook raised its partial score from
+0.78 to 1.0. When no role fails, the restarted runner executes exactly the same
+code as the interrupted one, and the model server generates one request at a
+time, so neither the code change nor concurrent load accounts for the
+difference. The interrupted run's per-item records are not among the released
+files and we have not identified the cause; every AppWorld number reported for
+RV-ACE comes from the restart alone.
 
 \paragraph{Evaluation errors.} FiNER items that returned no usable answer, all
 by looping until the output cap, and scored zero: RV-ACE on official test item

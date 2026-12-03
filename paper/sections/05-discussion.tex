@@ -74,13 +74,13 @@ estimate with an interval are different kinds of evidence.
 
 \paragraph{Observed in this run, not generalisable: the meta-level loop made no
 effective revision.}
-On AppWorld the meta-agent's round-2 \texttt{SKILL.md} is byte-identical to its
-round-1 output; on FiNER the fixed-skill arm and complete MCE froze the same
-artefact. Both are exact equalities rather than statistical inferences, but they
-cover a single revision opportunity, and the FiNER equality is partly guaranteed
-by the protocol, because the two arms share round~1 and selection keeps the
-incumbent on ties. The defensible claim is that no meta-level revision reached a
-tested artefact in this run. Whether the outer loop can operate at 14B over a
+On both benchmarks the meta-agent's round-2 \texttt{SKILL.md} is byte-identical
+to its round-1 output. On AppWorld the complete arm's two skills can be compared
+directly; on FiNER both MCE arms selected their round-2 artefact, and the
+complete arm's frozen skill matches the round-1 skill that the fixed-skill arm
+reuses. Both are exact equalities rather than statistical inferences, but they
+cover a single revision opportunity. The defensible claim is that the meta-agent
+made no revision in this run. Whether the outer loop can operate at 14B over a
 longer horizon is untested here.
 
 \paragraph{Established at the artefact level, supported at the score level:
@@ -341,8 +341,8 @@ failed attempt.
         mechanism; and on FiNER it is underpowered, with intervals wider than the
         effects measured.
   \item MCE was run for two iterations, which gives its meta-agent a single
-        revision opportunity. The observation that no meta-level revision reached
-        a tested artefact covers that one opportunity and does not show that the
+        revision opportunity. The observation that the meta-agent made no revision
+        covers that one opportunity and does not show that the
         outer loop cannot work at this model scale.
   \item The no-reflection score of 66.0 is a supplementary figure that includes
         a post-test fallback for two items without an original answer; the

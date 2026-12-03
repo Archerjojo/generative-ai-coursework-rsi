@@ -3,7 +3,7 @@
 
 \subsection{Benchmarks and Splits}
 
-\paragraph{FiNER} is a single-turn classification task: given a financial
+\paragraph{FiNER} The first benchmark is a single-turn classification task: given a financial
 sentence and a target entity span, select the most specific US GAAP tag.
 Scoring is exact match over 100 test items, with no partial credit. Because
 there is no interaction, accumulated knowledge can improve this task only by
@@ -24,7 +24,7 @@ sharpening the decision boundary.
   \end{tabular}
 \end{table}
 
-\paragraph{AppWorld} is a multi-turn environment of nine applications (Venmo,
+\paragraph{AppWorld} The second benchmark is a multi-turn environment of nine applications (Venmo,
 Spotify, Phone, Gmail, \dots) exposed through a Python REPL. Each scenario
 comprises three linked tasks, and a scenario counts as solved only if all three
 are. The split structure is given in Table~\ref{tab:appworld-split}.
@@ -62,17 +62,17 @@ an incidental detail.
 
 \subsection{Metrics}
 
-\paragraph{Task-Goal Completion (TGC)} is the fraction of individual tasks that
+\paragraph{Task-Goal Completion (TGC)} TGC is the fraction of individual tasks that
 pass the official unit tests. It measures per-step correctness but is insensitive
 to consistency, since a method can solve two of three linked tasks and still
 score.
 
-\paragraph{Scenario-Goal Completion (SGC)} is the fraction of scenarios in which
+\paragraph{Scenario-Goal Completion (SGC)} SGC is the fraction of scenarios in which
 all three constituent tasks pass. It is a much stricter measure: a method that is
 correct 70\% of the time per task solves only $0.7^3\approx34\%$ of scenarios, so
 SGC exposes instability that TGC hides.
 
-\paragraph{FiNER Score} is exact-match accuracy over 100 items.
+\paragraph{FiNER Score} FiNER is scored by exact-match accuracy over 100 items.
 
 \paragraph{Percentage points (pp).} All differences are reported as absolute
 percentage-point changes, \emph{not} relative growth. A change from 34\% to 60\%
@@ -369,26 +369,26 @@ Because the protocol runs two iterations, this ablation removes exactly one
 revision opportunity.
 
 On FiNER the two conditions are indistinguishable: both score 58.0, all 100 items
-have the same outcome, and the frozen artefacts carry the same digest. This is
-weaker evidence than an exact match suggests, for a structural reason. Round~1 is
-identical in both arms by construction, since the same prompts under
-deterministic decoding produce the same skill and the same rule base; the arms
-can differ only in round~2. Selection then keeps the incumbent unless a
-candidate is \emph{strictly} better on dev. Identical frozen artefacts are
-therefore expected whenever the round-2 candidate is not selected, whatever it
-contained, and the outcome cannot distinguish a meta-agent that made no revision
-from one whose revision lost on dev.
+have the same outcome, and the frozen artefacts carry the same digest. Selection
+does not produce this equality. Both arms selected their round-2 artefact (dev
+90.0), so it is the two round-2 candidates that coincide, and the frozen bundle
+of complete MCE contains a \texttt{SKILL.md} byte-identical to the round-1 skill
+that the ablation reuses. Round~1 is identical in both arms by construction,
+since the same prompts under deterministic decoding produce the same skill and
+the same rule base; with the round-2 skill also unchanged, the inner stage of
+round~2 received the same inputs in both arms and wrote the same rule base. The
+meta-agent, in other words, returned its round-1 skill.
 
-AppWorld supplies a more direct observation, taken from the complete MCE arm
-rather than from the ablation. There the meta-agent received the round-1 history
-and rule base and returned a round-2 \texttt{SKILL.md} byte-identical to its
-round-1 output (3{,}100 bytes each). The round-2 rule base did change---the inner
-stage rewrote it under the unchanged skill, and dev TGC fell from 50.0 to 43.3,
-so it was not selected---but no part of that change came from the meta level.
+AppWorld shows the same in the complete MCE arm alone, where no fixed-skill arm
+was run. There the meta-agent received the round-1 history and rule base and
+returned a round-2 \texttt{SKILL.md} byte-identical to its round-1 output
+(3{,}100 bytes each). The round-2 rule base did change---the inner stage rewrote
+it under the unchanged skill, and dev TGC fell from 50.0 to 43.3, so it was not
+selected---but no part of that change came from the meta level.
 
 We therefore draw a deliberately narrow conclusion: \textbf{in the single
-revision opportunity this protocol provides, the meta-level loop produced no
-revision that reached a tested artefact on either benchmark.} This is a
+revision opportunity this protocol provides, the meta-agent returned its round-1
+skill unchanged on both benchmarks.} This is a
 statement about one two-iteration run on one model with one seed. It is not a
 finding that meta-level evolution cannot operate at 14B, since a longer horizon
 could produce revisions that two iterations have no room to reveal. What it does

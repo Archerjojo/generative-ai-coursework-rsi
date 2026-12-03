@@ -126,10 +126,11 @@ produces a fixed document indexed by the applications it saw.
 
 One further observation shapes how this arm should be read. Our protocol runs two
 iterations, which gives the outer stage exactly one opportunity to revise
-\texttt{SKILL.md}. On AppWorld it did not take it: given the round-1 history and
-the round-1 rule base, the meta-agent emitted a round-2 \texttt{SKILL.md}
-byte-identical to its round-1 output, and the artefact selected for testing is
-the round-1 one. In the runs reported here, therefore, \textbf{the MCE artefacts
+\texttt{SKILL.md}. It did not take it on either benchmark: given the round-1
+history and rule base, the meta-agent emitted a round-2 \texttt{SKILL.md}
+byte-identical to its round-1 output (\S\ref{sec:ablation}). The artefact selected
+for testing is the round-1 one on AppWorld and, on FiNER, a round-2 rule base
+written under the unchanged skill. In the runs reported here, therefore, \textbf{the MCE artefacts
 compared against ACE were produced without any effective meta-level revision},
 and the arm is best read as a single skill-guided global rewrite. This describes
 what happened in one two-iteration run on one model; it is not evidence that the
