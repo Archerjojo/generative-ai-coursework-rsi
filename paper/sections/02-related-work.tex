@@ -30,7 +30,11 @@ compose earlier ones.
 Both accumulate rather than rewrite, and both demonstrate transfer within an
 environment. Our setting differs in that the knowledge unit is not an executable
 skill but a natural-language rule, and in that we measure transfer across
-\emph{applications} that were entirely absent from the training split.
+\emph{applications} that were entirely absent from the training split. Voyager's
+practice of admitting a skill only after the environment confirms it is the
+closest precedent for RV-ACE; RV-ACE applies the same principle to
+natural-language rules, which cannot be executed on their own, by replaying the
+task they are meant to improve.
 
 \subsection{Prompt and Instruction Optimisation}
 
@@ -46,7 +50,9 @@ accreting knowledge base, and both optimise against the same fixed objective
 throughout. They establish that search over natural-language artefacts is
 workable with a frozen model; they do not address what happens when the artefact
 must hold many heterogeneous lessons at once, which is where organisation starts
-to matter.
+to matter. Both also select by measurement, but over whole candidate
+instructions; RV-ACE measures each incremental edit to a shared artefact, on the
+training items that edit could affect.
 
 \subsection{Context Engineering and Memory}
 

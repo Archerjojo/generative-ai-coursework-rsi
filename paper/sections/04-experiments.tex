@@ -309,7 +309,9 @@ outcomes, it is a post-test revision, and we report 66.0 as a supplementary
 figure rather than as an original result. Its practical effect on the reading is
 nil: every value in $[66,68]$ lies above the complete system's 60.0, so the
 direction of the comparison does not depend on the fallback. The paired interval
-below is computed on the supplementary view.
+below is computed on the supplementary view. The pre-registered re-evaluation of
+\S\ref{sec:rv-earlier} later repeated both non-terminating items exactly and,
+scoring them zero as its plan requires, reproduced 66.0 without any fallback.
 
 Against the complete system, accuracy \emph{rises} from 60.0 to 66.0 (+6.0 pp),
 an interval of $[-2.0,+14.0]$ that crosses zero (Figure~\ref{fig:finer}b).
@@ -349,12 +351,16 @@ collapse is therefore measured rather than inferred: a change to the update rule
 alone reduces the retained knowledge by 88.5\%, which is precisely the failure
 mode ACE proposes the delta interface to prevent.
 
-The score consequence is small---3 pp, with an interval that crosses zero---and
-that asymmetry is itself informative. Losing 88.5\% of the knowledge base costs
-about three points of accuracy, so the FiNER playbook is highly redundant at
-this task and a null result here would not have been evidence of no effect. We
-report the artefact-level result as established and the score-level result as
-directional, and we return to the power problem below.
+The score consequence on the official test split is small---3 pp, with an
+interval that crosses zero---and that asymmetry looked informative: losing
+88.5\% of the knowledge base cost about three points, which suggested a highly
+redundant playbook. The second held-out set of \S\ref{sec:rv-results} revises
+that reading. On its 187 items the whole-rewrite artefact loses 9.6 points
+($[-15.5,-3.7]$), and 7.3 points pooled over all 287 ($[-12.2,-2.4]$), so the
+collapse costs accuracy measurably once enough items are scored
+(\S\ref{sec:rv-earlier}). We report the artefact-level result as established and
+the score-level result as supported but exploratory, and return to the power
+problem below.
 
 \paragraph{Ablation 3: freezing the meta-level skill.}
 In \texttt{mce\_fixed\_skill} the meta-agent writes \texttt{SKILL.md} in round~1
@@ -413,14 +419,16 @@ percentage points. Detecting a 6 pp effect with 80\% power would require about
 1{,}000 items per arm, and detecting a 3 pp effect about 4{,}000. Both intervals
 reported above are therefore wider than the effects they measure, and the null
 results---particularly the whole-rewrite condition---should not be read as
-evidence that the effect is absent.
+evidence that the effect is absent. The 187-item extension of
+\S\ref{sec:rv-results} bears this out: pooled over 287 items, the whole-rewrite
+loss becomes distinguishable from zero.
 
 
 \subsection{Cost}
 
 \begin{table}[t]
   \centering
-  \caption{Stage-1 token cost on AppWorld dev.}
+  \caption{Stage-1 token cost on AppWorld (training and dev selection).}
   \label{tab:cost}
   \begin{tabular}{@{}lrr@{}}
     \toprule
@@ -429,17 +437,19 @@ evidence that the effect is absent.
     Baseline & 4.15 M  & $1.0$ \\
     ACE      & 11.30 M & $2.7$ \\
     MCE      & 19.05 M & $4.6$ \\
+    RV-ACE   & 15.09 M & $3.6$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 The cost column reframes the comparison (Table~\ref{tab:cost}). ACE spends
 $2.7\times$ the baseline to gain scenario consistency and cut timeouts by a
-third; MCE spends $4.6\times$ to gain nothing at the task level and to lose
+quarter; MCE spends $4.6\times$ to gain nothing at the task level and to lose
 scenario consistency. On a cost-normalised basis the gap between the two methods
 is considerably wider than the raw accuracy gap suggests, because MCE's extra
 spend is concentrated in the meta-level optimiser, which is the component whose
-output does not transfer.
+output does not transfer. RV-ACE's replays add a third to ACE's stage-1 cost
+(\S\ref{sec:rv-results}).
 
 The FiNER costs run in the opposite direction in wall-clock terms---ACE took 43
 minutes against MCE's 17---because ACE's per-task reflection is more expensive

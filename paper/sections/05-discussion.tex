@@ -83,20 +83,24 @@ incumbent on ties. The defensible claim is that no meta-level revision reached a
 tested artefact in this run. Whether the outer loop can operate at 14B over a
 longer horizon is untested here.
 
-\paragraph{Established at the artefact level, directional at the score level:
+\paragraph{Established at the artefact level, supported at the score level:
 incremental merge retains far more knowledge than whole rewrite.}
 The whole-rewrite playbook is 1{,}251 bytes against the complete system's
 10{,}882, so the collapse is a measured fact rather than an inference from a
 score: the update rule alone decides whether 88.5\% of the retained knowledge
-survives. What is \emph{not} established is the accuracy consequence, which is
-3 pp with an interval of $[-12.0,+5.0]$. The two claims should be kept apart,
-and we report them separately in \S\ref{sec:ablation}.
+survives. On the official test split the accuracy consequence was 3 pp with an
+interval of $[-12.0,+5.0]$; on the 187 items of the second held-out set it is
+9.6 pp, and 7.3 pp pooled with an interval of $[-12.2,-2.4]$
+(\S\ref{sec:rv-earlier}). The score-level claim is now supported, though still
+exploratory and uncorrected.
 
 \paragraph{Not supported: the Reflector is necessary.}
 The no-reflection condition \emph{improves} accuracy by 6 pp on its
 supplementary score, and by between 6 and 8 pp on any completion of its original
-run. The interval crosses zero, so nothing is established in either direction,
-but the point estimate is the opposite of what the three-role design predicts.
+run; on the second held-out set it is again ahead, by 3.7 pp, and by 4.5 pp
+pooled with a lower bound at zero. No interval excludes zero, so nothing is
+established in either direction, but the point estimate is the opposite of what
+the three-role design predicts, on both test sets.
 The Reflector's contribution is therefore unestablished in this study, and a
 reader should treat the role decomposition as a modelling choice that the
 evidence does not adjudicate.
@@ -137,9 +141,10 @@ $n=100$ spans roughly $[0.2\%,7\%]$.
 abstraction stage the curator restates each training item more nearly verbatim,
 and the resulting playbook fills 99.7\% of the byte cap against 91\% for the
 complete system---roughly a kilobyte of additional injected knowledge. The
-whole-rewrite arm shows that volume is not the dominant factor in general, since
-23 of the 26 points of the baseline-to-ACE gain survive an 88.5\% reduction in
-bytes, but it does not exclude a volume contribution of a few points over so
+whole-rewrite arm shows that volume is not the dominant factor in general: on
+the official test split 23 of the 26 points of the baseline-to-ACE gain survive
+an 88.5\% reduction in bytes, and on the pooled 287 items about two-thirds do
+(15.7 of 23.0). But it does not exclude a volume contribution of a few points over so
 narrow a range of artefact sizes. Separating the two would need an arm that
 removes reflection while holding the byte count fixed, which we did not run.
 
@@ -223,14 +228,73 @@ be reported separately even when only dev was used for selection, because the
 divergence between them is itself evidence about the reliability of the selection
 procedure.
 
+The second held-out set adds two observations. The baseline scores 47.6\% on it,
+between its 55.0\% on dev and 34.0\% on the official test split, so the official
+test split is harder for the unaided model than the pools that training and dev
+were drawn from. And MCE, the dev favourite, again trails ACE there ($-4.8$ pp,
+$[-11.2,+1.6]$): the direction of the inversion replicates on items that played
+no part in either selection, though the interval still includes zero.
+
 This is also why the protocol in \S\ref{sec:protocol} guarantees only that no
 test information leaks into selection, not that the selection is good. Leakage
 control and selection quality are separate problems, and solving the first does
 not solve the second.
 
+\subsection{What Replay Verification Did and Did Not Buy}
+\label{sec:rv-discussion}
+
+RV-ACE was built to close the one stage of the loop that ACE leaves open, and at
+the level of the artefact it does what it was built to do. Every committed rule
+repaired its source item without breaking a sampled solved item, no committed
+rule quotes an instance value in the filter's scope, and the frozen FiNER
+playbook is half the size of ACE's. What it does not do is turn those properties
+into accuracy. Four observations bear on why.
+
+\paragraph{Verified on its source is not verified elsewhere.} Source replay asks
+whether a rule repairs the item that produced it. On FiNER that item is one
+tagging decision, and a rule that repairs it is often a rule about that item's
+entity, as RV-ACE's two \texttt{'5\%'} rules show. Passing the check establishes
+that a rule does no harm on up to nine training items; it says little about 287
+held-out items. Against ACE, RV-ACE gains 27 pooled items and loses 24: the
+verified rule set makes different decisions, not better ones.
+
+\paragraph{The same accuracy from half the bytes.} The gate halved the playbook
+without losing accuracy, while random admission at the same rate filled the cap
+without gaining any. With the whole-rewrite result, this brackets the useful
+content of a FiNER playbook: 1{,}251 bytes lose 7.3 pooled points, 5{,}421
+verified bytes lose nothing, and most of what ACE keeps beyond that was neither
+verified nor needed for these test sets. Whether the freed budget would help if
+filled with rules for a broader task mix is untested.
+
+\paragraph{The regression check works against accumulation.} The arm without the
+regression check scored highest of the RV arms on every split. One reading is
+that on a knowledge-injection task admitting more vocabulary matters more than
+avoiding the occasional item that a new rule breaks. The data do not isolate
+that, for two reasons: the arm without the check followed a different trajectory
+from its first decision, and volume alone does not order the arms, since the
+no-reflection artefact at 99.7\% of the cap and the random arm at 99\% score 70.4
+and 64.5 pooled.
+
+\paragraph{AppWorld does not separate verification from rule count.} RV-ACE kept
+nine rules where ACE kept eighteen, gained on the normal split and lost on the
+challenge split. The transfer account of \S\ref{sec:discussion} would predict a
+challenge-split loss if the rejected updates carried transferable procedure,
+and the after-only regression check, which is biased towards false rejections,
+made three of the five rejections. But we did not classify the rejected
+updates, the decisions rest on twelve training tasks, and the challenge interval
+touches zero. The AppWorld result is a tie whose split pattern is compatible with
+the transfer account without testing it.
+
+\paragraph{What is left.} A gate that does not raise accuracy still changes what
+the artefact is. Every committed rule has a recorded replay showing what it
+fixed, and none quotes a training instance. These properties cost 2.4 times
+ACE's learning requests on FiNER and a third more stage-1 tokens on AppWorld.
+The accuracy data alone do not justify that cost; an operator who needs an
+auditable artefact may judge otherwise.
+
 \subsection{Implications for Harness-Evolution Practice}
 
-Three practical lessons follow from the results, and they are more portable than
+Five practical lessons follow from the results, and they are more portable than
 the specific numbers.
 
 \paragraph{Impose a budget before measuring.} The 12{,}000-byte cap is what makes
@@ -248,6 +312,18 @@ difference that most plausibly accounts for ACE's challenge-split advantage.
 reduction and accuracy improvement are different outcomes with different
 mechanisms, and they co-occur often enough that reporting them together invites
 misreading.
+
+\paragraph{Test a gate against a matched-rate control.} Any mechanism that
+rejects updates also shrinks the artefact, so a gain from it cannot be credited
+to its judgement without an arm that rejects at the same rate at random. In this
+study the control is what shows that RV-ACE's smaller playbook came from which
+updates it kept, not from how many.
+
+\paragraph{Fix the analysis before evaluating your own method.} RV-ACE's
+hypotheses, parameters and statistics were committed before its first run, and
+the one mid-run code change was recorded as an amendment rather than folded in.
+That is what makes its null result reportable as a result rather than as a
+failed attempt.
 
 \subsection{Limitations}
 
@@ -271,6 +347,19 @@ misreading.
   \item The no-reflection score of 66.0 is a supplementary figure that includes
         a post-test fallback for two items without an original answer; the
         original complete score is undefined and bounded to $[66,68]$.
+  \item RV-ACE's parameters (the regression sample $k$, the eight-word filter
+        span, the number-filter scope, one retry) were fixed before the run and
+        never tuned. A null result at these settings does not show that replay
+        verification cannot help.
+  \item RV-ACE's FiNER run needed one recorded amendment, which changed the
+        code for the last three items of one arm, and its AppWorld stage~1 was
+        restarted after a code change made before any RV-ACE test evaluation
+        (Appendix~\ref{app:rv-record}).
+  \item The second held-out set is drawn from FiNER's training and dev pools and
+        is easier for the baseline than the official test split; evaluation
+        errors score zero by rule, and the retry ablation is sensitive to that
+        rule.
   \item The AppWorld results are directional rather than statistically
-        established; only the FiNER comparisons are significant.
+        established. On FiNER the comparisons against the baseline are
+        significant, and the registered RV-ACE hypotheses are not.
 \end{itemize}

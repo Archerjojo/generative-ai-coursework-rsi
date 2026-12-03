@@ -2,7 +2,8 @@
 \label{sec:conclusion}
 
 We compared two feedback-driven harness-evolution methods under a frozen
-Qwen3-14B and a fixed external-knowledge budget. The picture that emerges is more
+Qwen3-14B and a fixed external-knowledge budget, and tested a third, our own,
+under a pre-registered plan. The picture that emerges is more
 nuanced than a single accuracy number suggests, and the nuance is the result.
 
 On the single-turn, knowledge-intensive FiNER task, both incremental playbook
@@ -32,8 +33,21 @@ exploratory given the number of tests. The AppWorld results are therefore offere
 as a directional pattern consistent across three measures and with a stated
 mechanism, not as established effects.
 
+We then added the step both methods lack: RV-ACE commits an ACE update only after
+deterministic replays on training items confirm it, and we tested it under a plan
+fixed in advance. Its registered hypotheses are not supported. On FiNER it is
+1.0 points ahead of ACE and 2.4 points ahead of matched-rate random admission,
+with intervals that include zero on every test set, and on AppWorld it ties ACE
+on task completion, completes fewer scenarios and times out least often. What
+verification did change is the artefact: half the bytes of ACE's playbook, no
+copied instance values in the filter's scope, and a recorded replay behind every
+rule. Of its components only the curator retry shows support, and the regression
+check points the wrong way. The same plan's second held-out set strengthened one
+earlier finding---rewriting the whole playbook costs 7.3 points pooled---and
+left the reflector's contribution unestablished.
+
 \paragraph{Future work.}
-Three directions follow directly from what this study could not settle.
+Four directions follow directly from what this study could not settle.
 
 First, the transfer mechanism needs to be tested where it can be observed. Our
 ablations were run on FiNER, a single-turn task that measures knowledge
@@ -55,6 +69,13 @@ the cheapest first step.
 
 Third, the ablation sample should be enlarged. With one hundred FiNER items the
 intervals are wider than the effects, and a null result at that size is close to
-uninformative; two thousand items per arm would give the whole-rewrite and
-no-reflection conditions enough power to separate a real three-point effect from
-noise.
+uninformative; the 187-item extension already made the whole-rewrite loss
+visible, and two thousand items per arm would give the no-reflection condition
+enough power to separate a real three-point effect from noise.
+
+Fourth, verification should be aimed at what the test measures. RV-ACE checks a
+rule on the item that produced it and on a small sample of solved items; a gate
+that replays each candidate on held-out training items it was not derived from
+would test generalisation directly, and a task whose failures are not
+self-explanatory, such as AppWorld with a larger training split, is where a
+gate is most likely to matter.

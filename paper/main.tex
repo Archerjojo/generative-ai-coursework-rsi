@@ -42,7 +42,8 @@
 
 %% ---------- 元数据 ----------
 %% TODO: 填写真实标题。建议体现"冻结模型 + 演化 harness"这一核心设定。
-\title{Feedback-Driven Harness Evolution:\\ A Controlled Study of ACE and Meta-Level Context Engineering on FiNER and AppWorld}
+%% 标题已加入本文提出的改进方法 RV-ACE；它的预登记检验结果为不显著，标题不作效果性断言。
+\title{Feedback-Driven Harness Evolution:\\ ACE, Meta-Level Context Engineering and a Pre-Registered Test of Replay Verification on FiNER and AppWorld}
 
 %% TODO: 按任务书要求，多人组队需注明每位成员的具体贡献（置于文末 Acks 或独立小节）
 \author{[Author One]}
@@ -68,9 +69,10 @@
 \begin{abstract}
 %% TODO: 摘要控制在 150--200 词。
 %% 需覆盖：问题（智能体难以从经验中持续改进）→ 方法（冻结模型、演进外部知识）
-%% → 实验（Qwen3-14B，FiNER + AppWorld，Baseline/ACE/MCE 三方法）
+%% → 实验（Qwen3-14B，FiNER + AppWorld，Baseline/ACE/MCE + 本文改进方法 RV-ACE）
 %% → 关键结论（FiNER 上 +26pp/+24pp 显著；AppWorld 上 ACE 在 SGC 与超时率上占优；
-%%   但同时如实说明合并 TGC 提升未达统计显著）→ 意义。
+%%   RV-ACE 的预登记假设 H1/H2 不成立、H3 部分成立；如实说明 AppWorld 合并 TGC
+%%   提升未达统计显著）→ 意义。
 \input{sections/00-abstract}
 \end{abstract}
 
@@ -80,6 +82,7 @@
 \input{sections/02-related-work}
 \input{sections/03-methodology}
 \input{sections/04-experiments}
+\input{sections/04b-rv-ace}
 \input{sections/05-discussion}
 \input{sections/06-conclusion}
 

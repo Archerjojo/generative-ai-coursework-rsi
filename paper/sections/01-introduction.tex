@@ -57,13 +57,35 @@ injection from knowledge transfer. A single benchmark cannot do it: a large gain
 on an in-distribution test set is consistent with both philosophies, since both
 happen to put relevant words in the context window.
 
+\subsection{Closing the Loop}
+
+Both philosophies share a gap. The feedback loop that RSI describes runs from
+execution through feedback analysis and strategy revision to \emph{verification
+of the effect}, and neither method verifies anything at the level of a single
+update. ACE keeps every rule its curator writes; MCE keeps every rewrite its
+inner stage produces; both check only an end-of-epoch dev score. Our own
+artefacts show what slips through: a FiNER playbook that quotes instance values
+from individual training items, an AppWorld playbook in which no rule was ever
+scored against an outcome, and a whole-rewrite ablation showing that most of a
+playbook's bytes can be removed at small cost.
+
+We therefore propose \emph{RV-ACE}, which keeps ACE's roles and prompts but
+commits an update only after deterministic replays on training items show that
+it repairs the item that produced it, does not break items already solved, and
+does not copy the item's text. Greedy decoding makes this attribution exact:
+the replays before and after an update differ only in the update. Because a
+method that its own authors evaluate after seeing results invites selective
+reporting, we fixed RV-ACE's parameters, hypotheses and analysis in a plan
+committed before the first run, and report its outcome as that plan prescribes.
+
 \subsection{Our Setup}
 
-We compare three systems under a single frozen model. The \emph{baseline}
+We compare four systems under a single frozen model. The \emph{baseline}
 conditions on an empty knowledge base and uses the benchmark's official prompt.
 \emph{ACE} evolves a playbook through solver, reflector and curator roles.
 \emph{MCE} runs a two-level loop in which an inner stage rewrites the rule base
-and an outer meta-agent edits the prompt governing that rewriting.
+and an outer meta-agent edits the prompt governing that rewriting. \emph{RV-ACE}
+is ACE with a replay-verification gate on every update.
 
 Three controls make the comparison interpretable. All systems run the same
 Qwen3-14B \cite{yang2025qwen3} in BF16 with greedy decoding and thinking mode
@@ -98,11 +120,20 @@ the artefact is frozen.
         transfer to unseen applications while application-indexed rules do not,
         supported by a stress split of long-horizon scenarios
         (\S\ref{sec:discussion}).
+  \item \textbf{RV-ACE}, a replay-verified variant of ACE that commits an update
+        only after deterministic replays on training items confirm it
+        (\S\ref{sec:rvace}), together with a \textbf{pre-registered test}
+        against ACE and a matched-rate random-admission control on a second,
+        187-item FiNER held-out set and on AppWorld (\S\ref{sec:rv-results}).
+        The registered hypotheses are not supported: RV-ACE halves the playbook
+        and removes copied instance values, but its accuracy is
+        indistinguishable from ACE's. The second held-out set also turns the
+        earlier whole-rewrite ablation into a measurable loss.
 \end{enumerate}
 
 \subsection{A Note on Benchmark Choice}
 
-The three methods are evaluated on FiNER and AppWorld rather than on the
+The methods are evaluated on FiNER and AppWorld rather than on the
 function-level code-generation benchmarks (MBPP \cite{austin2021mbpp},
 HumanEval \cite{chen2021humaneval}) that are conventional for harness-evolution
 studies. The reason is that this paper is not about code generation; it is about

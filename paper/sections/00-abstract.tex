@@ -1,25 +1,22 @@
-Large language model (LLM) agents usually operate with hand-crafted prompts and
-fixed execution pipelines, and therefore cannot improve themselves from the
-experience of their own runs. Recursive self-improvement (RSI) addresses this by
-holding the model fixed and evolving the surrounding \emph{harness}---its prompts,
-skills, tools and workflow---from measured feedback. A central open question is
-what kind of knowledge should accumulate and how it should be organised. We
-report a controlled comparison of two answers to that question, Agentic Context
-Engineering (ACE), which accretes atomic rules into a never-rewritten playbook,
-and Meta-level Context Engineering (MCE), which rewrites its rule base globally
-under an outer optimiser. Both run on a frozen Qwen3-14B with greedy decoding
-under a hard 12{,}000-byte knowledge-budget cap, evaluated on a single-turn
-financial entity tagging benchmark (FiNER) and a multi-turn agentic environment
-(AppWorld). On FiNER both methods raise test accuracy by at least 24 percentage
-points over a no-learning baseline (both $p<10^{-3}$). On AppWorld, ACE is the
-only method that improves performance on long-horizon scenarios involving unseen
-applications, raises whole-scenario success from 8.0 to 14.0\% and cuts timeout
-loops by roughly a quarter, whereas MCE degrades on the same split. We trace the
-divergence to a difference between transferable procedure and application-indexed
-trivia. An ablation study adds three observations: replacing ACE's incremental
-merge with whole rewrites collapses its playbook to an eighth of its size; in the
-single revision opportunity our protocol gives it, MCE's meta-agent produced no
-revision that reached the selected artefact; and removing ACE's reflection stage
-does not reduce accuracy, leaving that component's contribution unestablished. We
-are explicit that the pooled AppWorld task-level gain remains within statistical
-noise.
+Large language model (LLM) agents usually run with hand-crafted prompts and fixed
+pipelines, so they do not improve from their own experience. Recursive
+self-improvement (RSI) holds the model fixed and evolves the surrounding
+\emph{harness} from measured feedback. We ask what kind of knowledge should
+accumulate, and whether it should be verified before it is kept. On a frozen
+Qwen3-14B with greedy decoding and a 12{,}000-byte knowledge cap, we compare
+Agentic Context Engineering (ACE), which accretes atomic rules, with Meta-level
+Context Engineering (MCE), which rewrites its rule base globally, on financial
+entity tagging (FiNER) and a multi-turn agentic environment (AppWorld). Both
+raise FiNER test accuracy by at least 24 points over a no-learning baseline. On
+AppWorld only ACE improves on scenarios with unseen applications and it cuts
+timeout loops by a quarter, a pattern we trace to rules that carry transferable
+procedure, although the pooled task-level gain is within noise. We then propose
+RV-ACE, which commits an ACE update only after deterministic replays on training
+items show that it repairs its source item without breaking others, and test it
+under a pre-registered plan with a second held-out set and a matched-rate
+random-admission control. RV-ACE halves the playbook and removes copied instance
+values, but its gain over ACE ($+1.0$ points, 95\% CI $[-3.8,+5.9]$) and over
+random admission ($+2.4$, $[-1.7,+6.6]$) is indistinguishable from zero, and on
+AppWorld it ties ACE. The second held-out set also shows that rewriting the
+whole playbook costs accuracy ($-7.3$ points, $[-12.2,-2.4]$), while removing
+ACE's reflector still does not.

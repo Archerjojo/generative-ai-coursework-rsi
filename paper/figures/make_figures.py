@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""生成论文中的英文图（FiNER 结果、AppWorld 结果）。
+"""生成论文中的英文图（FiNER 结果、AppWorld 结果、RV-ACE 预登记检验）。
 
 用法：
     python -I make_figures.py --results <仓库 results 目录> --out <输出目录> [--preview <PNG 预览目录>]
 
-只读取 results/ 下的 CSV/JSON，不调用任何模型。所有数字在绘图前与论文表格中的
+只读取 results/ 下的 CSV/JSON（含 results/rv_ace/），不调用任何模型。所有数字在绘图前与论文表格中的
 数值逐一断言比对，数据或口径变化时脚本会直接报错而不是静默出图。
 """
 import argparse
@@ -31,6 +31,7 @@ COLOR = {
     "baseline": "#898781",  # 对照组：中性灰
     "ace": "#2a78d6",  # 分类色 1：蓝
     "mce": "#eb6834",  # 分类色 2：橙
+    "rv_ace": "#1baf7a",  # 分类色 3：青绿（对白底不足 3:1，论文中由表 tab:rv-ci 提供数值）
 }
 MINUS = "−"
 DAGGER = "†"
@@ -131,6 +132,74 @@ def load_appworld(results):
     for k, v in expected_to.items():
         assert timeouts[k] == v, (k, timeouts[k], v)
     return tgc, sgc, timeouts
+
+
+# 与论文表 tab:rv-finer 对账：准确率（%），(test, test_ext, pooled)
+RV_EXPECTED_ACCURACY = {
+    "rv_ace": (62.0, 69.5, 66.9), "rv_no_regression": (65.0, 73.3, 70.4),
+    "rv_no_retry": (58.0, 66.3, 63.4), "rv_no_filter": (62.0, 70.6, 67.6),
+    "rv_random": (61.0, 66.3, 64.5), "baseline": (34.0, 47.6, 42.9), "ace": (60.0, 69.0, 65.9),
+    "mce": (58.0, 64.2, 62.0), "ace_no_reflection": (66.0, 72.7, 70.4),
+    "ace_rewrite": (57.0, 59.4, 58.5), "mce_fixed_skill": (58.0, 64.2, 62.0),
+}
+# 与论文表 tab:rv-ci 对账：(reference, candidate) -> 每个划分的 (Δ, 下界, 上界)，单位 pp
+RV_EXPECTED_DIFFS = {
+    ("ace", "rv_ace"): [(2.0, -7.0, 11.0), (0.5, -5.3, 6.4), (1.0, -3.8, 5.9)],
+    ("rv_random", "rv_ace"): [(1.0, -5.0, 8.0), (3.2, -2.1, 8.6), (2.4, -1.7, 6.6)],
+    ("rv_no_regression", "rv_ace"): [(-3.0, -9.0, 3.0), (-3.7, -9.1, 1.1), (-3.5, -7.3, 0.3)],
+    ("rv_no_retry", "rv_ace"): [(4.0, -1.0, 10.0), (3.2, -1.1, 7.5), (3.5, 0.0, 7.0)],
+    ("rv_no_filter", "rv_ace"): [(0.0, -5.0, 6.0), (-1.1, -5.3, 3.2), (-0.7, -4.2, 2.4)],
+    ("mce", "rv_ace"): [(4.0, -3.0, 11.0), (5.3, 0.5, 10.2), (4.9, 1.0, 8.7)],
+    ("baseline", "rv_ace"): [(28.0, 17.0, 39.0), (21.9, 15.0, 28.9), (24.0, 18.1, 30.0)],
+    ("baseline", "ace"): [(26.0, 16.0, 37.0), (21.4, 13.9, 28.9), (23.0, 16.4, 29.3)],
+    ("baseline", "mce"): [(24.0, 14.0, 34.0), (16.6, 10.2, 23.5), (19.2, 13.2, 24.7)],
+    ("ace", "mce"): [(-2.0, -11.0, 7.0), (-4.8, -11.2, 1.6), (-3.8, -9.4, 1.4)],
+    ("ace", "ace_no_reflection"): [(6.0, -2.0, 14.0), (3.7, -1.6, 9.1), (4.5, 0.0, 9.1)],
+    ("ace", "ace_rewrite"): [(-3.0, -12.0, 5.0), (-9.6, -15.5, -3.7), (-7.3, -12.2, -2.4)],
+}
+# 与论文表 tab:rv-appworld 对账：split -> (TGC, SGC, 超时, ΔTGC, ΔTGC 区间, ΔSGC, ΔSGC 区间)
+RV_EXPECTED_APPWORLD = {
+    "test_normal": (34.7, 20.0, 10, 6.7, (-2.7, 17.3), 0.0, (-12.0, 12.0)),
+    "test_challenge": (8.0, 4.0, 18, -6.7, (-16.0, 0.0), -4.0, (-12.0, 0.0)),
+    "combined": (21.3, 12.0, 28, 0.0, (-7.3, 6.7), -2.0, (-10.0, 4.0)),
+}
+RV_SPLITS = ("test", "test_ext", "combined")
+
+
+def _close(a, b):
+    # b 是 a 保留一位小数的正确写法，当且仅当二者相差不超过 0.05（-0.0 与 0.0 视为相同）
+    return abs(a - b) <= 0.05 + 1e-9
+
+
+def load_rv(results):
+    """读取 RV-ACE 预登记研究的分析结果，并与论文中的三张 RV-ACE 表逐项对账。"""
+    with io.open(os.path.join(results, "rv_ace", "finer", "analysis.json"), encoding="utf-8") as f:
+        finer = json.load(f)
+    for arm, values in RV_EXPECTED_ACCURACY.items():
+        got = [100 * finer["accuracy"][arm][s]["accuracy"] for s in RV_SPLITS]
+        assert all(_close(g, v) for g, v in zip(got, values)), (arm, got, values)
+    diffs = {}
+    for row in finer["comparisons"]:
+        key = (row["reference"], row["candidate"])
+        if key in RV_EXPECTED_DIFFS:
+            diffs[key, row["split"]] = (row["delta_pp"], row["ci_low_pp"], row["ci_high_pp"])
+    for key, rows in RV_EXPECTED_DIFFS.items():
+        for split, expected in zip(RV_SPLITS, rows):
+            got = diffs[key, split]
+            assert all(_close(g, e) for g, e in zip(got, expected)), (key, split, got, expected)
+
+    with io.open(os.path.join(results, "rv_ace", "appworld", "analysis.json"), encoding="utf-8") as f:
+        appworld = json.load(f)
+    for split, (tgc, sgc, to, dt, dt_ci, ds, ds_ci) in RV_EXPECTED_APPWORLD.items():
+        m = appworld["metrics"][split]["rv_ace"]
+        assert _close(m["TGC"], tgc) and _close(m["SGC"], sgc) and m["timeouts"] == to, (split, m)
+        row = next(r for r in appworld["comparisons"]
+                   if (r["reference"], r["candidate"], r["split"]) == ("ace", "rv_ace", split))
+        # 区间字段是两个列表（先 TGC 后 SGC），按出现顺序读取，避免依赖字段名
+        tgc_ci, sgc_ci = [v for v in row.values() if isinstance(v, list)]
+        assert _close(row["tgc_diff_pp"], dt) and all(_close(a, b) for a, b in zip(tgc_ci, dt_ci)), (split, row)
+        assert _close(row["sgc_diff_pp"], ds) and all(_close(a, b) for a, b in zip(sgc_ci, ds_ci)), (split, row)
+    return diffs
 
 
 # ---------- 绘图辅助 ----------
@@ -305,6 +374,64 @@ def figure_appworld(tgc, sgc, timeouts, out, preview):
     save(fig, "appworld_results", out, preview)
 
 
+# ---------- 图 3：RV-ACE 预登记检验（FiNER） ----------
+def figure_rv(diffs, out, preview):
+    """三个小多图（官方 test / test_ext / 合并），每行一个 RV-ACE − 参照 的配对差值与 95% 区间。
+
+    单一系列（RV-ACE），不需要图例；每个数值都在论文表 tab:rv-ci 中，作为该图的表格视图。
+    """
+    from matplotlib.transforms import blended_transform_factory
+
+    groups = [
+        ("Registered hypotheses", [(("ace", "rv_ace"), "H1: vs ACE"),
+                                   (("rv_random", "rv_ace"), "H2: vs matched random")]),
+        (f"Ablations: RV-ACE {MINUS} arm without", [(("rv_no_regression", "rv_ace"), "Regression check"),
+                                                     (("rv_no_retry", "rv_ace"), "Curator retry"),
+                                                     (("rv_no_filter", "rv_ace"), "Anti-memorisation filter")]),
+        ("Context", [(("mce", "rv_ace"), "vs MCE")]),
+    ]
+    # 自上而下排布：组内行距 1，组间多留 0.6 给组标题
+    rows, headers, y = [], [], 0.0
+    for header, members in groups:
+        headers.append((header, y + 0.78))
+        for key, label in members:
+            rows.append((y, key, label))
+            y -= 1.0
+        y -= 0.6
+    y_min = rows[-1][0] - 0.6
+
+    fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.3), sharey=True,
+                             gridspec_kw=dict(wspace=0.10, left=0.215, right=0.985,
+                                              top=0.86, bottom=0.14))
+    panels = [("test", "(a) Official test, 100 items"),
+              ("test_ext", "(b) test_ext, 187 items"),
+              ("combined", "(c) Pooled, 287 items")]
+    color = COLOR["rv_ace"]
+    for ax, (split, title) in zip(axes, panels):
+        ax.set_xlim(-12, 12)
+        ax.set_ylim(y_min, headers[0][1] + 0.45)
+        style_axes(ax, "x")
+        ax.set_xticks([-10, -5, 0, 5, 10])
+        ax.set_xticklabels([f"{MINUS}10", f"{MINUS}5", "0", "+5", "+10 pp"])
+        ax.axvline(0, color=INK_MUTED, linewidth=0.7, zorder=1)
+        for yy, key, _ in rows:
+            d, lo, hi = diffs[key, split]
+            ax.plot([lo, hi], [yy, yy], color=color, linewidth=1.3, solid_capstyle="round", zorder=2)
+            ax.plot([d], [yy], marker="o", markersize=5, color=color,
+                    markeredgecolor=SURFACE, markeredgewidth=1.0, zorder=3)
+        ax.set_title(title, loc="left", color=INK_PRIMARY, pad=5)
+        if ax is not axes[0]:
+            ax.tick_params(labelleft=False)
+    axes[0].set_yticks([r[0] for r in rows])
+    axes[0].set_yticklabels([r[2] for r in rows], color=INK_SECONDARY)
+    # 组标题放在左侧标签区，与数据区分开
+    trans = blended_transform_factory(fig.transFigure, axes[0].transData)
+    for header, hy in headers:
+        fig.text(0.012, hy, header, transform=trans, ha="left", va="center",
+                 color=INK_MUTED, fontsize=6.8)
+    save(fig, "rv_ace_results", out, preview)
+
+
 def save(fig, name, out, preview):
     fig.savefig(os.path.join(out, name + ".pdf"))
     if preview:
@@ -323,8 +450,10 @@ def main():
         os.makedirs(a.preview, exist_ok=True)
     scores, diffs = load_finer(a.results)
     tgc, sgc, timeouts = load_appworld(a.results)
+    rv_diffs = load_rv(a.results)
     figure_finer(scores, diffs, a.out, a.preview)
     figure_appworld(tgc, sgc, timeouts, a.out, a.preview)
+    figure_rv(rv_diffs, a.out, a.preview)
     print("ok")
 
 

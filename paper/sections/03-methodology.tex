@@ -22,7 +22,7 @@ gold tag, and on AppWorld it is the benchmark's own unit tests.
 
 \subsection{Controlled Base Configuration}
 
-To keep the comparison interpretable, all three systems share the following.
+To keep the comparison interpretable, all systems share the following.
 
 \begin{itemize}
   \item \textbf{Model.} Qwen3-14B \cite{yang2025qwen3}, executed locally in BF16
@@ -140,11 +140,118 @@ MCE nonetheless tests the global-rewriting philosophy directly, and our
 comparison against ACE is a test of ACE's claim rather than a comparison of
 unrelated systems.
 
+\subsection{RV-ACE: Replay-Verified Incremental Evolution}
+\label{sec:rvace}
+
+ACE and MCE both leave one stage of the feedback loop unexamined: no update is
+tested before it is kept. ACE's curator writes a rule and the rule stays; the
+only check is the end-of-epoch dev score, a single number over twenty items whose
+standard error is about eleven points. The frozen artefacts show what this
+allows. All eighteen rules in ACE's AppWorld playbook carry
+\texttt{helpful}$=$\texttt{harmful}$=0$, because the ADD-only curator never
+updates its counters, so not one of them was ever checked against an outcome.
+ACE's FiNER playbook names values copied from individual training items
+(\texttt{'150.0'}, \texttt{'2.5'}, \texttt{'4.5\%'}), which is memorisation
+rather than a rule. And the whole-rewrite ablation of \S\ref{sec:ablation}
+keeps an eighth of the bytes for three points of test accuracy, so much of what
+the playbook holds does not affect the outcome. RV-ACE adds the missing
+verification step to ACE and changes nothing else.
+
+Greedy decoding is what makes the step cheap to attribute. Replaying one
+training item under the current playbook $P$ and under the proposed $P'$ yields
+two trajectories that differ only in the update, so a change in the item's score
+is caused by the update and not by a sampling draw.
+
+\paragraph{One transaction.} For a training item $x$, ACE's solver, reflector and
+curator run exactly as in \S\ref{sec:ace} and propose $P'$. A proposal that the
+curator's capacity check rejects, and a proposal that changes only feedback
+counters, are handled exactly as in ACE. Every proposal that adds, edits or
+removes rule text must pass three checks, in this order.
+\begin{enumerate}
+  \item \textbf{Anti-memorisation filter} (no model call). A new or edited rule is
+        rejected if it shares a span of eight consecutive words with the source
+        query, or, on FiNER only, if it contains a number from the source query
+        that has a decimal point or at least three digits.
+  \item \textbf{Source replay.} With $s=r(x;P)$ and $s'=r(x;P')$, the update must
+        satisfy $s'>s$ when $s<1$, and $s'=1$ when $s=1$: it must repair the item
+        that produced it, or at least not break it. On FiNER $r$ is exact match.
+        On AppWorld $r$ is the fraction of the task's unit tests that pass,
+        capped at $0.999$ unless the task succeeds, so that a partial repair
+        registers; test metrics are unaffected.
+  \item \textbf{Regression replay.} Up to $k$ other training items whose most
+        recent observation is solved are drawn with a fixed seed, and none may get
+        worse. On FiNER each of them is replayed under both $P$ and $P'$
+        (\emph{exact}). On AppWorld, where a replay is a whole multi-step episode,
+        each is replayed under $P'$ only and compared with its most recent
+        observation (\emph{after-only}); this halves the cost and biases the check
+        towards false rejections.
+\end{enumerate}
+If a check fails on FiNER, the curator may retry once. It receives the
+rejection reason, the source scores before and after, the prediction under
+$P'$, the number of regression items broken and the identifiers of offending
+rules---all training information---and proposes again from $P$. AppWorld
+allows no retry, because a retry would add a message to the upstream prompts,
+which we keep verbatim. A proposal that fails is rolled back as a whole,
+feedback counters included, with the same atomic semantics ACE applies to a
+capacity rejection; a proposal that passes is committed. A proposal whose
+verification cannot be completed---a replay that returns no usable answer, or
+a curator whose bounded attempts all produce invalid output---is not committed
+either. That last rule was added during the FiNER run as a recorded amendment
+(Appendix~\ref{app:rv-record}). Version selection at the end of each epoch is
+unchanged: one dev score per epoch, strict-best.
+
+\paragraph{Information isolation.} Replays use training items only, on which ACE
+already reads gold answers. Dev still exposes one scalar per epoch. Replay
+trajectories are never shown to the learning roles; they see only the retry
+summary above.
+
+\paragraph{Matched-rate random admission.} A verification gate that rejects half
+of all updates also makes the playbook smaller, and smaller might be better for
+reasons unrelated to verification. The control arm \texttt{rv\_random}
+therefore skips the filter and all candidate replays, and commits each
+content-changing proposal with a fixed-seed probability equal to the acceptance
+rate RV-ACE actually reached. If RV-ACE beats this arm, the gate chose better
+updates; if not, any advantage over ACE is explained by admitting fewer of them.
+
+\begin{table}[t]
+  \centering
+  \caption{RV-ACE parameters, fixed before any run. Model, decoding, context,
+  byte cap, solver prompt and the reflector and curator prompts are those of the
+  corresponding ACE condition.}
+  \label{tab:rv-params}
+  \small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Parameter & FiNER & AppWorld \\
+    \midrule
+    Epochs                     & 2       & 1 \\
+    Regression items $k$       & 8       & 2 \\
+    Regression mode            & exact   & after-only \\
+    Curator retries            & 1       & 0 \\
+    Filter span (words)        & 8       & 8 \\
+    Instance-number filter     & on      & off \\
+    Replay-call cap            & 6{,}000 & 100 \\
+    Seed (regression, random)  & 20261201 & 20261201 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:rv-params} lists the parameters. AppWorld uses a smaller $k$
+because each replay is a full episode, and leaves the number filter off because
+numbers in AppWorld queries are mostly task arguments rather than answers.
+Relative to the original FiNER ACE protocol only three budget ceilings were
+raised to leave room for retries (learning calls $320\rightarrow480$, evidence
+reads $60\rightarrow120$, wall time $8\rightarrow24$\,h); no behavioural
+parameter differs.
+
+The implementation subclasses the frozen ACE classes without modifying them, so
+the implementation hash recorded for the original study is unchanged.
+
 \subsection{Knowledge Artefact Format}
 
-Both methods emit a single plain-text artefact (\texttt{playbook.md} for ACE,
-\texttt{rules.md} for MCE) that is injected into the solver's context at task
-start. Keeping both plain text serves three purposes: the two artefacts become
+All methods emit a single plain-text artefact (\texttt{playbook.md} for ACE and
+RV-ACE, \texttt{rules.md} for MCE) that is injected into the solver's context at task
+start. Keeping them plain text serves three purposes: the artefacts become
 comparable in size, so the byte cap is a genuine common constraint; they are
 human-auditable, so the failure analysis in \S\ref{sec:discussion} can quote them
 directly; and they are diffable across versions, which makes the freeze audit
