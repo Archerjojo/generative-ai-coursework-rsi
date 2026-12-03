@@ -95,15 +95,19 @@
 %% RV-ACE 代码（PR #2）与论文（PR #1）由 Xinyu Li 提交。AI 使用范围依据
 %% docs/LOCAL_SEMANTIC_REVIEW.md 第 39 行与本论文、RV-ACE 代码的提交记录。如与实际不符请改。
 \paragraph{Author contributions}
-Jiasu Lin built the code base, comprising the baseline, ACE and MCE
-reimplementations, the local Qwen3-14B inference service and the FiNER and
-AppWorld harnesses; designed and ran the ACE and MCE study and its ablations;
-and carried out every RV-ACE training and evaluation run, including the
-AppWorld stage-1 repair and restart (Appendix~\ref{app:rv-record}). Xinyu Li
-proposed RV-ACE and wrote its pre-registered plan; implemented the gate, its
-runners, the amendment and audit tooling and the tests; checked every reported
-number against the released result files; produced the figures; and wrote the
-paper.
+Jiasu Lin designed the protocol of the ACE and MCE study, including its splits,
+budgets, leakage control and freeze gate; implemented the baseline, ACE and
+MCE, the local Qwen3-14B inference service and the FiNER and AppWorld
+harnesses; ran the ACE and MCE study, its ablations and every RV-ACE training
+and evaluation run, including the AppWorld stage-1 repair and restart
+(Appendix~\ref{app:rv-record}); and wrote the project manual and the result
+reports on which \S\ref{sec:experiments} and \S\ref{sec:rv-results} draw.
+Xinyu Li proposed RV-ACE and wrote its pre-registered plan, covering the
+ablation arms, the matched-rate random control, the second held-out set, the
+re-evaluation of the earlier artefacts and the analysis rules; implemented the
+gate, its FiNER and AppWorld runners, the amendment and audit tooling and the
+tests; analysed the results, checked every reported number against the released
+result files and produced the figures; and wrote the paper.
 
 \paragraph{Use of generative AI}
 Both authors used AI coding assistants, including Claude Code (Anthropic). They
