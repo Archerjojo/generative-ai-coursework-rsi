@@ -1,0 +1,369 @@
+\section{A Pre-Registered Test of Replay Verification}
+\label{sec:rv-results}
+
+RV-ACE was evaluated under a plan that fixed its arms, parameters, hypotheses,
+statistics and stopping rules before any RV-ACE run, and that was committed to
+the project repository before the first plan file was written. This section
+reports the evaluation in the order the plan prescribes, including the results
+that do not favour the method.
+
+\begin{table*}[t]
+  \centering
+  \caption{Training behaviour of the gate. ``Gated'' counts proposals that changed
+  rule text; the remaining items produced counter-only changes or, for the random
+  arm, two capacity rejections. Rejections are counted by the reason for the final
+  attempt. ``Retries'' gives retries used and, in parentheses, retries that ended
+  in acceptance. ``Dev'' is the score of the frozen epoch (FiNER accuracy; AppWorld
+  TGC). $^a$The random arm replays each source item once under the unchanged
+  playbook to record its score and never replays a candidate.}
+  \label{tab:rv-training}
+  \small
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tabular}{@{}llrrrrrrrrrrr@{}}
+    \toprule
+    & & & & \multicolumn{4}{c}{Rejected by} & & & & & \\
+    \cmidrule(lr){5-8}
+    & Arm & Gated & Accepted & Filter & Source & Regr. & Unverif. & Retries & Replays & Dev / epoch & Rules & Bytes \\
+    \midrule
+    \multirow{6}{*}{FiNER}
+      & RV-ACE                 & 51 & 27 (52.9\%) & 7  & 15  & 2   & 0   & 26 (5) & 492       & 85.0 / 1 & 11 & 5{,}421 \\
+      & No regression ($k=0$)  & 67 & 45 (67.2\%) & 8  & 14  & --- & 0   & 22 (7) & 146       & 90.0 / 2 & 11 & 8{,}212 \\
+      & No retry               & 60 & 32 (53.3\%) & 10 & 15  & 3   & 0   & ---    & 554       & 80.0 / 1 & 9  & 5{,}713 \\
+      & No filter              & 61 & 28 (45.9\%) & --- & 13 & 17  & 3   & 34 (4) & 744       & 85.0 / 2 & 1  & 8{,}004 \\
+      & Matched random         & 78 & 42 (53.8\%) & --- & --- & --- & --- & ---   & 80$^a$    & 80.0 / 2 & 7  & 11{,}879 \\
+      & ACE (reference)        & --- & all        & --- & --- & --- & --- & ---   & ---       & 80.0 / -- & 7 & 10{,}882 \\
+    \midrule
+    \multirow{2}{*}{AppWorld}
+      & RV-ACE                 & 12 & 7 (58.3\%)  & 0   & 2   & 3   & 0   & ---    & 41        & 50.0 / 1 & 9  & 3{,}843 \\
+      & ACE (reference)        & --- & all        & --- & --- & --- & --- & ---   & ---       & 50.0 / 1 & 18 & 5{,}605 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/rv_ace_results.pdf}
+  \caption{RV-ACE on FiNER: paired differences with 95\% item-level bootstrap
+  intervals on each test set, from Table~\ref{tab:rv-ci}. Every row is RV-ACE
+  minus the named arm, so for the ablations a positive value favours the removed
+  component. The two registered hypotheses (top) cross zero on every set; only
+  the comparison with MCE excludes zero, on \texttt{test\_ext} and pooled.}
+  \label{fig:rv}
+\end{figure*}
+
+\subsection{Design}
+\label{sec:rv-design}
+
+\paragraph{Arms.} On FiNER five arms were trained: RV-ACE itself; three
+ablations that each remove one component (the regression check, by setting
+$k=0$; the curator retry; the anti-memorisation filter); and the matched-rate
+random arm of \S\ref{sec:rvace}, whose admission probability was read from
+RV-ACE's finished training record. The six artefacts already frozen in
+\S\ref{sec:experiments} (baseline, ACE, MCE and the three ablations) were not
+retrained. Each was checked against its published digest and re-evaluated with
+the same server and client settings as the new arms, so that every comparison
+below is paired within one evaluation environment. On AppWorld only RV-ACE was
+run, and its test tasks are paired with the published baseline, ACE and MCE
+results task by task.
+
+\paragraph{A second held-out set.} The official FiNER test split has 100 items,
+which \S\ref{sec:ablation} showed to be too few for effects of a few points. The
+original study used only the first 40 training and 20 dev items of two seeded
+shuffles, so the remaining items of those pools are unused. We formed
+\texttt{test\_ext} from them after removing every item seen in learning or in an
+earlier pilot (31 from the training pool, 16 from the dev pool), every item
+whose question duplicates an official test question, and duplicates within the
+set (one), where an item's identity is the SHA-256 of its whitespace-folded
+question. This leaves 187 items. Because they come from the training and dev
+pools, \texttt{test\_ext} need not be distributed like the official test split,
+and the plan reports the two splits separately as well as pooled (287 items).
+
+\paragraph{Freeze barrier.} Neither test split can be evaluated until all five
+new FiNER arms are frozen, and once the barrier is written no arm can be trained.
+Both rules are enforced in code.
+
+\paragraph{Hypotheses and rules.} Three hypotheses were registered.
+\begin{description}
+  \item[H1] On FiNER, RV-ACE is more accurate than ACE.
+  \item[H2] On FiNER, RV-ACE is more accurate than matched-rate random admission.
+  \item[H3] On AppWorld, RV-ACE's TGC and SGC are not below ACE's, and it hits the
+        40-step cap no more often.
+\end{description}
+H1 and H2 are tested with item-level paired percentile bootstrap intervals
+(10{,}000 resamples, seed \texttt{20261123}) on \texttt{test}, \texttt{test\_ext}
+and the pooled set; H3 with the scenario-level bootstrap of \S\ref{sec:stats}, as
+a directional test only. Items whose evaluation raises an error score zero and
+are counted. All intervals are exploratory and uncorrected. Results are reported
+whatever their sign, and no parameter, prompt or rule may change in response to
+test outcomes. Before the other arms run, the plan requires both GPUs to pass a
+determinism self-check and RV-ACE's acceptance rate to lie between 10\% and 90\%:
+a gate that accepts almost nothing leaves the playbook empty, and one that accepts
+almost everything is not checking.
+
+\begin{table}[t]
+  \centering
+  \caption{FiNER accuracy (\%) of the new arms and of the re-evaluated published
+  artefacts. ``Err.'' counts items whose evaluation returned no usable answer;
+  they score zero.}
+  \label{tab:rv-finer}
+  \small
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Arm & Test & \texttt{test\_ext} & Pooled & Err. \\
+        & (100) & (187) & (287) & \\
+    \midrule
+    RV-ACE                & 62.0 & 69.5 & 66.9 & 2 \\
+    No regression         & 65.0 & 73.3 & 70.4 & 0 \\
+    No retry              & 58.0 & 66.3 & 63.4 & 0 \\
+    No filter             & 62.0 & 70.6 & 67.6 & 1 \\
+    Matched random        & 61.0 & 66.3 & 64.5 & 0 \\
+    \midrule
+    Baseline              & 34.0 & 47.6 & 42.9 & 0 \\
+    ACE                   & 60.0 & 69.0 & 65.9 & 0 \\
+    MCE                   & 58.0 & 64.2 & 62.0 & 0 \\
+    ACE, no reflection    & 66.0 & 72.7 & 70.4 & 2 \\
+    ACE, whole rewrite    & 57.0 & 59.4 & 58.5 & 0 \\
+    MCE, fixed skill      & 58.0 & 64.2 & 62.0 & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table*}[t]
+  \centering
+  \caption{FiNER paired differences in percentage points with 95\% item-level
+  bootstrap intervals (10{,}000 resamples). The last column gives items gained and
+  lost on the pooled set. Ablation rows compare RV-ACE with the arm lacking the
+  named component, so a positive value favours the component. Intervals that
+  exclude zero are marked $\star$; two lower bounds lie exactly at zero.}
+  \label{tab:rv-ci}
+  \small
+  \begin{tabular}{@{}llcccr@{}}
+    \toprule
+    Group & Comparison & Test (100) & \texttt{test\_ext} (187) & Pooled (287) & $+/-$ \\
+    \midrule
+    \multirow{2}{*}{Registered}
+      & H1: RV-ACE $-$ ACE            & $+2.0$ [$-7.0,+11.0$] & $+0.5$ [$-5.3,+6.4$] & $+1.0$ [$-3.8,+5.9$] & $+27/-24$ \\
+      & H2: RV-ACE $-$ matched random & $+1.0$ [$-5.0,+8.0$]  & $+3.2$ [$-2.1,+8.6$] & $+2.4$ [$-1.7,+6.6$] & $+22/-15$ \\
+    \midrule
+    \multirow{3}{*}{Ablation}
+      & Regression check              & $-3.0$ [$-9.0,+3.0$]  & $-3.7$ [$-9.1,+1.1$] & $-3.5$ [$-7.3,+0.3$] & $+12/-22$ \\
+      & Curator retry                 & $+4.0$ [$-1.0,+10.0$] & $+3.2$ [$-1.1,+7.5$] & $+3.5$ [$0.0,+7.0$]  & $+18/-8$ \\
+      & Anti-memorisation filter      & $0.0$ [$-5.0,+6.0$]   & $-1.1$ [$-5.3,+3.2$] & $-0.7$ [$-4.2,+2.4$] & $+11/-13$ \\
+    \midrule
+    \multirow{2}{*}{Context}
+      & RV-ACE $-$ MCE                & $+4.0$ [$-3.0,+11.0$] & $+5.3^\star$ [$+0.5,+10.2$] & $+4.9^\star$ [$+1.0,+8.7$] & $+24/-10$ \\
+      & RV-ACE $-$ baseline           & $+28.0^\star$ [$+17.0,+39.0$] & $+21.9^\star$ [$+15.0,+28.9$] & $+24.0^\star$ [$+18.1,+30.0$] & $+79/-10$ \\
+    \midrule
+    \multirow{5}{*}{Earlier}
+      & ACE $-$ baseline              & $+26.0^\star$ [$+16.0,+37.0$] & $+21.4^\star$ [$+13.9,+28.9$] & $+23.0^\star$ [$+16.4,+29.3$] & $+83/-17$ \\
+      & MCE $-$ baseline              & $+24.0^\star$ [$+14.0,+34.0$] & $+16.6^\star$ [$+10.2,+23.5$] & $+19.2^\star$ [$+13.2,+24.7$] & $+67/-12$ \\
+      & MCE $-$ ACE                   & $-2.0$ [$-11.0,+7.0$] & $-4.8$ [$-11.2,+1.6$] & $-3.8$ [$-9.4,+1.4$] & $+26/-37$ \\
+      & No reflection $-$ ACE         & $+6.0$ [$-2.0,+14.0$] & $+3.7$ [$-1.6,+9.1$] & $+4.5$ [$0.0,+9.1$]  & $+29/-16$ \\
+      & Whole rewrite $-$ ACE         & $-3.0$ [$-12.0,+5.0$] & $-9.6^\star$ [$-15.5,-3.7$] & $-7.3^\star$ [$-12.2,-2.4$] & $+16/-37$ \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\subsection{Determinism and Run Integrity}
+\label{sec:rv-integrity}
+
+\paragraph{FiNER} Before training, each GPU ran five training items twice with
+fresh caches; all ten pairs were identical on both GPUs, and identical across
+them. During training every source replay under the unchanged playbook repeats
+the main rollout of the same item, and across all five arms the two never
+disagreed. Re-evaluation reproduced the published per-item test outcomes of the
+baseline, ACE and MCE on all 100 items each, and the published accuracies of the
+other three artefacts. RV-ACE accepted 27 of its 51 gated proposals (52.9\%),
+inside the registered band, so the remaining arms were run.
+
+One arm did not finish cleanly. The no-filter arm completed only 77 of its 80
+items: upstream ACE marked the other three as failed. On one, a regression replay
+looped until the output cap and returned no usable answer. On the other two the
+curator, editing a playbook that had collapsed into a single 7{,}933-byte rule,
+twice proposed a rule longer than ACE's 8{,}000-byte limit per rule. ACE never
+retries a failed item, and the freeze gate refuses an arm that contains one, so
+the arm could not be completed under the registered code. We added the rule that
+a proposal that cannot be verified is not committed (\S\ref{sec:rvace}), recorded
+it as an amendment with the hashes of the changed files before and after while
+leaving the plan file untouched, and re-ran only those three items, all of which
+became rejected-unverified. The amended code differs from the registered code
+only on paths that previously ended in a failed item. The other four arms have no
+such item, so their decisions are exactly those of the registered code; an audit
+of all five arms checked this, together with the playbook chain and every
+decision record (Appendix~\ref{app:rv-record}).
+
+\paragraph{AppWorld.} The determinism self-check repeated two training tasks
+with identical trajectories, and no replay of a source task under the unchanged
+playbook disagreed with its main rollout. The first stage-1 run, however, stopped on its third
+training task: the reflector's single-message input reached 124{,}165
+characters, about 38.8K tokens, above the 36{,}864-token input limit, and the
+overflow guard of stage~2 handled only the multi-turn solver messages. Two
+changes local to the AppWorld runner followed, and stage~1 was restarted from an
+empty store. No RV-ACE test evaluation had been run at that point, and neither
+change fired in the restart. The disclosure is in Appendix~\ref{app:rv-record}.
+
+\begin{table*}[t]
+  \centering
+  \caption{AppWorld test results for RV-ACE against ACE (150 tasks / 50
+  scenarios), paired with the ACE results of Table~\ref{tab:appworld-results}.
+  Intervals are scenario-level bootstrap intervals (20{,}000 resamples). The last
+  column gives tasks gained and lost by RV-ACE relative to ACE.}
+  \label{tab:rv-appworld}
+  \small
+  \begin{tabular}{@{}lccccccccc@{}}
+    \toprule
+    & \multicolumn{3}{c}{ACE} & \multicolumn{3}{c}{RV-ACE} & & & \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    Split & TGC & SGC & T.O. & TGC & SGC & T.O. & $\Delta$TGC [95\% CI] & $\Delta$SGC [95\% CI] & $+/-$ \\
+    \midrule
+    Normal    & 28.0 & 20.0 & 12 & 34.7 & 20.0 & 10 & $+6.7$ [$-2.7,+17.3$] & $0.0$ [$-12.0,+12.0$] & $+7/-2$ \\
+    Challenge & 14.7 & 8.0  & 19 & 8.0  & 4.0  & 18 & $-6.7$ [$-16.0,0.0$]  & $-4.0$ [$-12.0,0.0$]  & $+0/-5$ \\
+    Combined  & 21.3 & 14.0 & 31 & 21.3 & 12.0 & 28 & $0.0$ [$-7.3,+6.7$]   & $-2.0$ [$-10.0,+4.0$] & $+7/-7$ \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\subsection{What the Gate Did}
+\label{sec:rv-gate}
+
+Table~\ref{tab:rv-training} shows what the gate decided during training. On
+FiNER, 29 of RV-ACE's 80 items produced only counter changes; of the 51
+proposals that changed rule text, 27 were committed. The 24 rejections were
+mostly proposals that failed to repair their own source item (15) or copied it
+(7); the regression check rejected only two. Retries were used 26 times and
+turned five rejections into acceptances. The matched-rate arm admitted 53.8\% of
+its proposals, close to RV-ACE's 52.9\%.
+
+Three features of the table matter for the results that follow.
+
+\emph{The two content checks substitute for each other.} With the filter on, the
+regression check is almost never binding (2 of 24 rejections). With the filter
+off it becomes the main reason for rejection (17 of 30): rules that carry text
+from one training item tend to break other items, and the regression check then
+catches them.
+
+\emph{The gate halves the playbook.} RV-ACE froze 11 rules in 5{,}421 bytes,
+45\% of the cap and half of ACE's 10{,}882. Random admission at the same rate
+filled 99\% of the cap, so the smaller artefact comes from \emph{which} updates
+were kept rather than from how many.
+
+\emph{The filter removes instance values, within its stated scope.} We counted,
+in each frozen FiNER playbook, the numbers that the filter would flag (a decimal
+point or at least three digits). There are none in the three filtered arms,
+against 8 in ACE, 8 in the random arm, 13 in the no-filter arm and 34 in the
+no-reflection artefact. This is partly true by construction and serves as a
+manipulation check rather than an outcome. The registered scope also leaves
+shorter numbers alone: two of RV-ACE's rules still name the entity
+\texttt{'5\%'}. The no-filter arm shows a further effect. Its curator kept
+appending to one rule until the playbook was a single 8{,}004-byte entry, the
+same collapse as the whole-rewrite ablation, and it was this rule that caused
+two of the three unverifiable proposals above.
+
+On AppWorld the gate accepted seven of twelve proposals. Of the five
+rejections, two failed on their own source task (one would have lowered a
+solved task from 1.0 to 0.71 of its unit tests), and three would have broken a
+previously solved training task (one from 1.0 to 0.33). Every rule in the frozen
+nine-rule playbook therefore passed a replay, whereas none of ACE's eighteen was
+ever checked; dev TGC is 50.0 for both.
+
+\subsection{FiNER: The Pre-Registered Tests}
+\label{sec:rv-finer}
+
+Tables~\ref{tab:rv-finer} and~\ref{tab:rv-ci} and Figure~\ref{fig:rv} give the
+FiNER results.
+
+\paragraph{H1 is not supported.} RV-ACE is ahead of ACE on all three sets, by
+2.0, 0.5 and 1.0 points, and every interval contains zero. The pooled transitions
+show why: RV-ACE gains 27 items and loses 24. The interval also bounds the effect
+from above. A pooled gain over ACE larger than about six points is outside it, so
+the data are consistent with no effect and rule out a large one.
+
+\paragraph{H2 is not supported.} RV-ACE is ahead of matched-rate random admission
+by 1.0, 3.2 and 2.4 points, again with every interval containing zero. The control
+was included to decide whether a gain over ACE came from better updates or merely
+fewer; with no gain over ACE to explain, it mainly shows that verified updates
+were not measurably better than updates kept by a coin weighted to the same rate.
+
+\paragraph{Ablations.} The regression check, the component that most directly
+implements ``do not break what works'', has the wrong sign: the arm without it
+scores higher on all three sets, by 3.5 points pooled with an upper bound of
+$+0.3$. The curator retry is the one component with support, $+3.5$ points pooled
+with a lower bound at exactly zero, and RV-ACE leads the no-retry arm on all three
+sets. Removing the filter changes accuracy by less than a point. Each ablation arm
+follows its own training path from the first decision on---the no-regression arm
+committed 45 updates where RV-ACE committed 27, although the regression check
+itself rejected only two of RV-ACE's proposals---so these differences measure
+whole trajectories, not the marginal effect of the removed check.
+
+\paragraph{Context.} RV-ACE exceeds MCE by $+5.3$ ($[+0.5,+10.2]$) on the
+second held-out set and by $+4.9$ ($[+1.0,+8.7]$) pooled, and it exceeds the
+baseline on every set. These comparisons were registered as context rather than
+as hypotheses.
+
+\paragraph{Sensitivity to evaluation errors.} Three of the new arms' evaluations
+returned no usable answer: RV-ACE on one official test item and one
+\texttt{test\_ext} item, and the no-filter arm on one official test item, each by
+looping until the output cap. The registered rule scores them zero. Re-running
+the bootstrap with RV-ACE's two items counted as correct, the most favourable
+case for RV-ACE, gives $+1.7$ [$-3.1,+6.6$] for H1 and $+3.1$ [$-1.0,+7.3$] for
+H2, so neither conclusion depends on the rule. The retry comparison does: it
+becomes $+4.2$ [$+0.7,+7.7$]. We report the registered value and treat the retry
+result as suggestive.
+
+\subsection{AppWorld}
+\label{sec:rv-appworld}
+
+Table~\ref{tab:rv-appworld} gives the AppWorld results. Pooled over 150 tasks,
+RV-ACE solves exactly as many tasks as ACE (32), hits the step cap less often
+(28 against 31, the fewest of the four methods) and completes fewer scenarios
+(12.0\% against 14.0\%). H3 is therefore met in direction for TGC and timeouts
+and not met for SGC, and no interval excludes zero. Against the baseline and
+MCE, RV-ACE's pooled TGC is 2.0 points higher in both cases ($[-3.3,+8.0]$ and
+$[-4.7,+8.7]$).
+
+The split pattern runs opposite to ACE's. RV-ACE gains on the normal split
+(seven tasks gained, two lost) and loses on the challenge split, where it gains
+none of ACE's failures and loses five of its successes; that interval,
+$[-16.0,0.0]$, touches zero. ACE was the one method that improved over the
+baseline on the challenge split (\S\ref{sec:experiments}); RV-ACE, which keeps
+half of ACE's rules, falls below the baseline there ($8.0$ against $10.7$).
+\S\ref{sec:rv-discussion} discusses what this does and does not say about the
+transfer account.
+
+\subsection{The Earlier Comparisons on a Second Held-Out Set}
+\label{sec:rv-earlier}
+
+The plan also re-scored the published FiNER artefacts on \texttt{test\_ext}, to
+test the earlier conclusions on items they had not been drawn from
+(Table~\ref{tab:rv-ci}, ``Earlier''). Three readings from \S\ref{sec:ablation}
+change or sharpen.
+
+\emph{Knowledge injection replicates.} ACE and MCE exceed the baseline by 21.4
+and 16.6 points on \texttt{test\_ext}, with both intervals well above zero.
+
+\emph{Whole rewrite now costs accuracy measurably.} On the official test split
+its loss of 3.0 points was within noise. On \texttt{test\_ext} it loses 9.6
+points ($[-15.5,-3.7]$), and 7.3 pooled ($[-12.2,-2.4]$), with 37 items lost
+against 16 gained. This is the first score-level evidence in this study for the
+context collapse that the whole-rewrite artefact already showed in its bytes.
+
+\emph{The reflector result persists.} The no-reflection artefact again scores
+above complete ACE ($+3.7$ on \texttt{test\_ext}, $+4.5$ pooled with a lower
+bound at zero). Its re-evaluation on the official test split repeated the two
+non-terminating items of \S\ref{sec:ablation}, and under the registered rule that
+scores them zero it reaches the same 66.0 as the supplementary figure, now
+without any fallback.
+
+The comparison between MCE and ACE keeps its direction ($-4.8$ on
+\texttt{test\_ext}, $-3.8$ pooled) with intervals that still include zero. The
+baseline scores 47.6\% on \texttt{test\_ext}, between its 55.0\% on dev and
+34.0\% on the official test split; the official test split is harder for the
+unaided model than the pools that training and dev were drawn from.
+
+\paragraph{Cost.} On FiNER RV-ACE made 741 model requests in 81 minutes of
+learning, against ACE's 305 requests in 43 minutes; the five new arms together
+used 3{,}229 requests and 10.8M tokens to train, and the evaluation of all eleven
+artefacts on both test sets another 3{,}157 requests and 10.0M tokens. On
+AppWorld RV-ACE's stage~1 used 15.1M tokens against ACE's 11.3M
+(Table~\ref{tab:cost}); with stage~2 the RV-ACE arm consumed 5{,}344 requests
+and 48.8M tokens.

@@ -1,0 +1,254 @@
+\section{Reproducibility Details}
+\label{app:repro}
+
+\subsection{Complete Scoreboard}
+
+\begin{table}[h]
+  \centering
+  \caption{AppWorld stage-1 dev results (30 tasks / 10 scenarios) and the artefact
+  selected for freezing.}
+  \label{tab:dev-stage1}
+  \small
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tabular}{@{}lccccl@{}}
+    \toprule
+    Method & TGC & SGC & Paired & Frozen & Artefact \\
+    \midrule
+    Baseline & 33.3 & 10.0 & --- & empty & --- \\
+    ACE      & 50.0 & 40.0 & $+5/-0$ & epoch 1 & 18 rules, 5{,}605 B \\
+    MCE      & 50.0 & 30.0 & $+5/-0$ & iter 1  & \texttt{rules.md}, 4{,}048 B \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Both methods add five tasks and lose none on dev (Table~\ref{tab:dev-stage1}).
+Zero regression on selection data is a weaker result than it appears: dev was
+also the split used to choose the artefact, so an artefact that regressed on dev
+would simply not have been selected.
+
+\subsection{Prompt Templates}
+
+Each method is a pipeline of prompts over the same solver. The solver prompt is
+the benchmark's official formulation with the knowledge artefact inserted as a
+preamble through a single \texttt{render(query)} interface, so that no method can
+gain by substituting a better solver prompt.
+The ACE Reflector and Curator prompts on FiNER are written for this study and
+share one structure: the Reflector receives the training query, the solver
+trajectory and the gold answer and returns a diagnostic reflection; the Curator
+receives that reflection together with the current playbook and emits a bounded
+list of operations, at most twenty per batch, in the following schema:
+
+\begin{lstlisting}
+Return JSON {"operations":[{"op":"add","section":"...","content":"..."},
+{"op":"update","id":"existing-id","content":"..."},
+{"op":"remove","id":"existing-id"}]}
+\end{lstlisting}
+
+A batch whose operations violate the schema, exceed the twenty-operation bound,
+or push the playbook past 12{,}000 bytes is rejected wholesale and the playbook
+is left unchanged; the run continues with the next item rather than truncating a
+partially applied update.
+
+On AppWorld the ACE Reflector and Curator are not our prompts. They are extracted
+verbatim from the officially released \texttt{ace-appworld} implementation, with
+per-file SHA-256 recorded alongside them, because the released version uses the
+ADD-only curator and we wanted that arm to represent the published system rather
+than our reading of it.
+
+\subsection{Knowledge Artefact Samples}
+
+The contrast drawn in \S\ref{sec:discussion} is checkable against the frozen
+artefacts, so we give the two forms verbatim.
+
+An ACE rule, in which a named API carries an embedded procedure:
+\begin{quote}
+\raggedright\footnotesize\ttfamily
+When retrieving paginated data from the \texttt{show\_transactions} API, use a
+\texttt{while True} loop with a check for empty results to ensure all pages are
+processed, rather than using a fixed \texttt{max\_pages} limit.
+\end{quote}
+
+An MCE rule, which is reference material for one application:
+\begin{quote}
+\raggedright\footnotesize\ttfamily
+Use \texttt{apis.venmo.login(username='email', password='password')} to obtain an
+access token. Ensure the username is the email address and the password is
+retrieved from \texttt{apis.supervisor.show\_account\_passwords()}.
+\end{quote}
+
+Both are correct. Only the first states something a solver can apply to an
+application that did not appear in training, and that difference in what a rule
+carries---not the presence or absence of an application name---is what
+\S\ref{sec:discussion} argues is responsible for the challenge-split divergence.
+
+\subsection{Artefact Sizes}
+
+\begin{table}[h]
+  \centering
+  \caption{Frozen artefact sizes against the 12{,}000-byte cap.}
+  \label{tab:sizes}
+  \begin{tabular}{@{}llrr@{}}
+    \toprule
+    Benchmark & Condition & Bytes & Usage of cap \\
+    \midrule
+    FiNER    & Baseline                    & 0      & 0\% \\
+    FiNER    & ACE                         & 10{,}882 & 91\% \\
+    FiNER    & ACE, no reflection          & 11{,}968 & 99.7\% \\
+    FiNER    & ACE, whole rewrite          & 1{,}251  & 10\% \\
+    FiNER    & MCE (\texttt{rules.md})     & 4{,}503  & 38\% \\
+    FiNER    & RV-ACE                      & 5{,}421  & 45\% \\
+    FiNER    & RV-ACE, no regression       & 8{,}212  & 68\% \\
+    FiNER    & RV-ACE, no retry            & 5{,}713  & 48\% \\
+    FiNER    & RV-ACE, no filter           & 8{,}004  & 67\% \\
+    FiNER    & Matched random              & 11{,}879 & 99\% \\
+    AppWorld & ACE                         & 5{,}605  & 47\% \\
+    AppWorld & RV-ACE                      & 3{,}843  & 32\% \\
+    AppWorld & MCE (\texttt{rules.md})     & 4{,}048  & 34\% \\
+    AppWorld & MCE (\texttt{SKILL.md})     & 3{,}100  & 26\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:sizes} is the basis for two claims in the body. ACE's FiNER
+playbook approaches the ceiling, so the cap is an active constraint there; and
+the whole-rewrite arm retains an eighth of the complete system's text, which is
+the artefact-level evidence used in \S\ref{sec:ablation}.
+
+On AppWorld neither arm approaches the cap. That matters for interpretation: the
+challenge-split divergence cannot be explained by one method running out of
+budget, because neither method used more than half of it.
+
+\subsection{Statistical Procedure}
+
+FiNER intervals are paired percentile bootstrap intervals over \emph{items},
+10{,}000 resamples, seed \texttt{20261123}, computed on the per-item correctness
+vectors that also produce the $+A/-B$ transition counts. Items are independent by
+construction, so resampling at the item level is appropriate. The RV-ACE
+analysis applies the same procedure, with the same seed, to \texttt{test\_ext}
+and to the pooled 287 items, in which official test items are keyed separately
+from \texttt{test\_ext} items; its implementation is checked bit-for-bit against
+the one behind the earlier tables by a unit test.
+
+AppWorld intervals are paired percentile bootstrap intervals over
+\emph{scenarios}, 20{,}000 resamples, on the same seed. Resampling at the scenario
+level rather than the task level respects the dependence among the three tasks
+that constitute a scenario; treating linked tasks as independent would
+underestimate the interval width. The scenario counts are small---twenty-five per
+split---so the intervals are wide by construction, and this is the reason the
+AppWorld effects are reported as directional rather than established.
+
+All intervals are exploratory and uncorrected for multiple comparisons, as stated
+in \S\ref{sec:stats}.
+
+Figures~\ref{fig:finer} and~\ref{fig:appworld} are generated by
+\texttt{figures/make\_figures.py} directly from the released result files. The
+script recomputes TGC, SGC and timeout counts from the per-task AppWorld records,
+and it refuses to draw if any recomputed value disagrees with the official summary
+or with the tables in this paper.
+
+\subsection{Hardware and Runtime}
+
+All inference ran locally on two GPUs, an NVIDIA A100 80GB PCIe and an NVIDIA
+A800 80GB PCIe, in BF16 with PyTorch scaled-dot-product
+attention. The weights are frozen and identified by hash
+\path{40c069824f4251a91eefaf281ebe4c544efd3e18} (Qwen3-14B). Context is limited
+to 40{,}960 tokens with a maximum of 4{,}096 generated tokens per request, greedy
+decoding at \texttt{temperature}=0, \texttt{top\_p}=1, seed 42, and thinking mode
+disabled at the token level by suppressing the two thinking delimiters, so that
+no chain of thought enters either the answer or the training feedback.
+
+AppWorld evaluation is sharded by whole scenario across the two GPUs (thirteen
+scenarios on the first, twelve on the second) rather than by task, because tasks
+within a scenario share state. The three-arm AppWorld study comprises 15{,}587
+generations and 148{,}529{,}193 tokens with no failed or unaccounted requests.
+The RV-ACE arm added 5{,}344 requests and 48{,}811{,}406 tokens (stage~1:
+1{,}807 and 15{,}087{,}574; stage~2: 3{,}537 and 33{,}723{,}832), and the
+RV-ACE FiNER study 6{,}386 requests and 20{,}823{,}924 tokens (training of the
+five new arms: 3{,}229 and 10{,}832{,}242; evaluation of eleven artefacts on both
+test sets: 3{,}157 and 9{,}991{,}682).
+
+One robustness measure is worth recording. AppWorld trajectories occasionally
+emit a single step with an output large enough to overflow the 40K window. A
+deterministic guard truncates only in that case, keeping the system prompt, the
+few-shot examples and the frozen knowledge artefact intact and marking elided
+history explicitly. It fired in the challenge split 8 times for the baseline, 3
+times for ACE and 0 times for MCE. The asymmetry is a limitation rather than a
+convenience: the baseline was under more context pressure than the methods it is
+compared against. The released RV-ACE result files do not record how often the
+guard fired during RV-ACE's stage-2 evaluation.
+
+\subsection{Disclosure: Test-Set Overlap with an Earlier Run}
+
+Eighteen of the 150 AppWorld test tasks (nine in each split) had been evaluated
+in an earlier, differently-configured run of the same study, and results for them
+were known before the artefacts here were frozen. No hyperparameter, prompt or
+rule set was adjusted in response to those outcomes, and the frozen artefacts are
+byte-identical to what the training pass produced; but a reader should treat
+those eighteen tasks as less than fully blind, and we record the overlap here
+rather than in the body because it affects no reported number. The RV-ACE
+AppWorld arm was evaluated on the same 150 tasks and shares this caveat.
+
+\subsection{RV-ACE Run Record}
+\label{app:rv-record}
+
+\paragraph{Pre-registration.} The RV-ACE plan---arms, the parameters of
+Table~\ref{tab:rv-params}, the hypotheses, the statistics, the go/no-go band and
+the reporting rules---was committed to the project repository at 06:16 UTC on
+1~December 2026. The FiNER plan file, which locks the item lists, the
+\texttt{test\_ext} identifiers and the hashes of the code, was written at 06:45
+UTC the same day (digest \texttt{5f45914f}\ldots). The freeze barrier for all
+five FiNER arms was written at 07:33 UTC on 2~December, before any test
+evaluation.
+
+\paragraph{Amendment 1 (FiNER)} Three training items of the no-filter arm
+ended as failed records under the registered code: one when a regression replay
+looped until the 4{,}096-token output cap, and two when the curator twice proposed
+a rule over the 8{,}000-byte per-rule limit while editing a playbook reduced to a
+single 7{,}933-byte rule. The amendment adds one rule: a proposal whose
+verification cannot be completed is rejected and rolled back, and an unusable
+replay is cached so that a resumed run takes the same decision. It was recorded
+at 06:07 UTC on 2~December, before the freeze barrier. The plan file was not
+changed; a separate amendment record holds the SHA-256 of the two changed files
+(the gate module and the FiNER runner) before and after. The repair moved only
+the three failed records aside and re-ran those items under the amended code,
+keeping every other record; all three became rejected-unverified. Items after
+them had already been decided under the registered code and keep those
+decisions, so this one arm mixes the two versions. The audit that preceded the
+freeze checked, for all five arms, that the playbook chain is unbroken, that
+every record has a decision file whose committed digest matches it, and that no
+failed record remains. For the four other arms it also confirmed that there is
+no failed or superseded record, no adopted amendment and no rejected-unverified
+decision, so their trajectories are those of the registered code.
+
+\paragraph{AppWorld restart.} The first stage-1 run stopped on its third
+training task, when the reflector's single-message input exceeded the input
+limit. Two changes were made, both confined to the AppWorld runner, so the gate
+module and the FiNER code, and therefore the hashes in the FiNER amendment, are
+unchanged. The first is an overflow-only trimmer for the single message of the
+reflector and curator: it keeps the prompt template, task, reference solution,
+test report, playbook and reflection byte-identical and shortens only the
+appended solver conversation, eliding older outputs first and dropping the
+oldest turns last; messages that fit are sent unchanged. The second extends the
+rule of Amendment~1 to reflector and curator failures. Stage~1 was restarted
+from an empty store under a new plan file (SHA-256 \texttt{d5cee00f}\ldots) with
+the same hypotheses and parameters, and its artefact was frozen at 10:03 UTC on
+2~December, before its test evaluation. Neither change fired in the restart.
+According to the run summary, the interrupted run had rejected both of its first
+two proposals, whereas the restart accepted the first: replaying
+\texttt{afc0fce\_1} under the proposed playbook raised its partial score from
+0.78 to 1.0. When no role fails, the restarted runner executes exactly the same
+code as the interrupted one, and the model server generates one request at a
+time, so neither the code change nor concurrent load accounts for the
+difference. The interrupted run's per-item records are not among the released
+files and we have not identified the cause; every AppWorld number reported for
+RV-ACE comes from the restart alone.
+
+\paragraph{Evaluation errors.} FiNER items that returned no usable answer, all
+by looping until the output cap, and scored zero: RV-ACE on official test item
+30 and \texttt{test\_ext} item \texttt{train:118}; the no-filter arm on official
+test item 27; the no-reflection artefact on official test items 14 and 27, the
+two items of \S\ref{sec:ablation}. Item 27 loops under two different playbooks.
+
+\paragraph{Released files.} The plan, amendment and audit records, the freeze
+records, one decision record per training item, the evaluation files and the
+analysis are released with the code.

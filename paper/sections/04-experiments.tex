@@ -1,0 +1,459 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Benchmarks and Splits}
+
+\paragraph{FiNER} The first benchmark is a single-turn classification task: given a financial
+sentence and a target entity span, select the most specific US GAAP tag.
+Scoring is exact match over 100 test items, with no partial credit. Because
+there is no interaction, accumulated knowledge can improve this task only by
+sharpening the decision boundary. Table~\ref{tab:finer-split} lists its splits.
+
+\begin{table}[t]
+  \centering
+  \caption{FiNER split sizes and protocol role.}
+  \label{tab:finer-split}
+  \begin{tabular}{@{}lrl@{}}
+    \toprule
+    Split & Size & Role \\
+    \midrule
+    Train & 40 & ACE 2 epochs; MCE 2 iterations \\
+    Dev   & 20 & version selection, then frozen \\
+    Test  & 100 & single post-freeze evaluation \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{AppWorld} The second benchmark is a multi-turn environment of nine applications (Venmo,
+Spotify, Phone, Gmail, \dots) exposed through a Python REPL. Each scenario
+comprises three linked tasks, and a scenario counts as solved only if all three
+are. Table~\ref{tab:appworld-split} gives its split structure.
+
+\begin{table}[t]
+  \centering
+  \caption{AppWorld splits. Sizes are scenarios, with linked tasks in parentheses;
+  each pool is a subset of the official one (30, 19, 56 and 139 scenarios for
+  train, dev, normal and challenge).}
+  \label{tab:appworld-split}
+  \begin{tabular}{@{}lrl@{}}
+    \toprule
+    Split & Size used & Role \\
+    \midrule
+    train           & 4 sc.\ (12 t.)  & learning only \\
+    dev             & 10 sc.\ (30 t.) & strict-best selection \\
+    test\_normal    & 25 sc.\ (75 t.) & post-freeze test \\
+    test\_challenge & 25 sc.\ (75 t.) & post-freeze test \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The test set is deliberately split into a \emph{normal} half, whose distribution
+resembles training, and a \emph{challenge} half of long-horizon scenarios that
+include unseen applications. This split is what allows fit and transfer to be
+measured separately: a method can raise the normal half by memorising the
+applications it trained on, but only transferable knowledge can raise the
+challenge half.
+
+One number deserves emphasis. Learning used only twelve training tasks across
+four scenarios. For a method that rewrites its knowledge globally, twelve tasks
+across four applications is close to no data at all, and any resulting artefact
+will be indexed by exactly those four applications. This is a binding constraint
+on MCE and we return to it in \S\ref{sec:discussion} rather than treating it as
+an incidental detail.
+
+\subsection{Metrics}
+
+\paragraph{Task-Goal Completion (TGC)} TGC is the fraction of individual tasks that
+pass the official unit tests. It measures per-step correctness but is insensitive
+to consistency, since a method can solve two of three linked tasks and still
+score.
+
+\paragraph{Scenario-Goal Completion (SGC)} SGC is the fraction of scenarios in which
+all three constituent tasks pass. It is a much stricter measure: a method that is
+correct 70\% of the time per task solves only $0.7^3\approx34\%$ of scenarios, so
+SGC exposes instability that TGC hides.
+
+\paragraph{FiNER Score} FiNER is scored by exact-match accuracy over 100 items.
+
+\paragraph{Percentage points (pp).} All differences are reported as absolute
+percentage-point changes, \emph{not} relative growth. A change from 34\% to 60\%
+is $+26$ pp (a 76\% relative increase); conflating the two inflates apparent
+effects and we avoid the ambiguity entirely.
+
+\paragraph{Paired transitions.} We additionally report per-item transitions,
+$+A$ for items that were wrong before and correct after, and $-B$ for items that
+moved the other way. A large $+A$ accompanied by a comparably large $-B$
+indicates volatility rather than improvement, which a headline mean cannot
+distinguish from a genuine gain.
+
+\paragraph{Timeouts.} The number of tasks that hit the 40-step interaction cap.
+A timeout is a failure, but it is a different kind of failure from a wrong
+answer: it indicates that the agent entered a retry loop rather than attempting
+and missing.
+
+\subsection{Main Results: FiNER}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/finer_results.pdf}
+  \caption{FiNER results on the 100-item test set. (a) Accuracy of every
+  condition; ablations take the colour of the system they modify. (b) Paired
+  differences with 95\% percentile bootstrap intervals over items (10{,}000
+  resamples); the upper rows compare each complete system with the baseline, the
+  lower rows each ablation with its complete system. $^\dagger$Supplementary score
+  of the no-reflection (``No refl.'') ablation, including a post-test fallback for
+  two items (\S\ref{sec:ablation}). The fixed-skill arm froze an artefact identical
+  to complete MCE, so its difference is exactly zero and no interval is drawn.}
+  \label{fig:finer}
+\end{figure*}
+
+\begin{table}[t]
+  \centering
+  \caption{FiNER results (100 test items). Gains are absolute percentage points
+  over the baseline.}
+  \label{tab:finer-results}
+  \begin{tabular}{@{}lcccr@{}}
+    \toprule
+    Method & Dev (20) & Test (100) & $\Delta$ & Cost \\
+    \midrule
+    Baseline & 55.0 & 34.0 & ---             & 78 s / 20 req. \\
+    ACE      & 80.0 & \textbf{60.0} & $+26.0$ & 43 min / 305 req. \\
+    MCE      & 90.0 & 58.0 & $+24.0$         & 17 min / 188 req. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Both methods produce large gains (Table~\ref{tab:finer-results},
+Figure~\ref{fig:finer}a). A
+two-proportion test gives $z\approx3.8$ ($p\approx1\times10^{-4}$) for ACE and
+$z\approx3.5$ ($p\approx5\times10^{-4}$) for MCE against the baseline, so both
+differences are well outside noise: both paired bootstrap intervals lie entirely
+above zero (Figure~\ref{fig:finer}b). The ACE--MCE difference of 2.0 pp gives
+$z\approx0.4$ and is indistinguishable from chance.
+
+This is the strongest result in the study, and it is also the least surprising.
+FiNER's label space is fixed and the difficulty is almost entirely lexical: the
+model must know which of several near-synonymous GAAP tags applies to a given
+entity in a given sentence. Any artefact that supplies that vocabulary raises
+accuracy, and both methods do. The result therefore establishes that
+context-level knowledge injection works with a frozen 14B model, which is a
+precondition for the rest of the study rather than its conclusion.
+
+The dev/test inversion is more informative than the headline. MCE scores highest
+on dev (90\%) but lower than ACE on test, and the baseline itself drops from 55\%
+on dev to 34\% on test. With twenty dev items the standard error of an accuracy
+estimate is roughly eleven points, so a ten-point dev gap between methods is
+within noise; selecting on dev alone would have picked the artefact that
+generalises worse. We treat this as a warning about selection protocol rather
+than as a property of either method, and discuss it in \S\ref{sec:discussion}.
+
+\subsection{Main Results: AppWorld}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/appworld_results.pdf}
+  \caption{AppWorld stage-2 test results, 150 tasks (50 scenarios) per method.
+  The normal split resembles the training distribution; the challenge split
+  contains long-horizon scenarios with applications unseen in training.
+  (a)~Task-level and (b)~scenario-level completion; (c)~tasks that exhausted the
+  40-step interaction cap, where lower is better. The differences are directional:
+  every interval against the baseline crosses zero (Table~\ref{tab:ci}).}
+  \label{fig:appworld}
+\end{figure*}
+
+\begin{table*}[t]
+  \centering
+  \caption{AppWorld stage-2 test results (150 tasks / 50 scenarios). ``T.O.'' is
+  the number of tasks hitting the 40-step cap. Best per column in bold.}
+  \label{tab:appworld-results}
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    & \multicolumn{2}{c}{Normal (75 t./25 sc.)} & \multicolumn{2}{c}{Challenge (75 t./25 sc.)} & \multicolumn{2}{c}{Combined (150 t./50 sc.)} & \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+    Method & TGC & SGC & TGC & SGC & TGC & SGC & T.O. \\
+    \midrule
+    Baseline & 28.0 & 12.0 & 10.7 & 4.0 & 19.3 & 8.0 & 42 \\
+    ACE      & 28.0 & \textbf{20.0} & \textbf{14.7} & \textbf{8.0} & \textbf{21.3} & \textbf{14.0} & \textbf{31} \\
+    MCE      & \textbf{30.7} & 12.0 & 8.0 & 0.0 & 19.3 & 6.0 & 47 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+Table~\ref{tab:appworld-results} reports the post-freeze test results and
+Figure~\ref{fig:appworld} shows them by split. Three patterns stand out, and
+they point in the same direction.
+
+\paragraph{Transfer.} ACE is the only method that improves on the challenge
+split, where the applications were never seen in training ($10.7\rightarrow14.7$
+pp TGC). MCE goes the other way in exactly the same conditions
+($-2.7$ pp), and on scenario-level challenge performance it solves none of the
+twenty-five scenarios.
+
+\paragraph{Consistency.} ACE nearly doubles scenario completion
+($8.0\rightarrow14.0$\%) while MCE reduces it to 6.0\%. Since SGC requires all
+three linked tasks, this gap is not a task-level effect amplified by arithmetic;
+it means ACE's runs were more often uniformly correct rather than occasionally
+correct.
+
+\paragraph{Efficiency.} ACE cuts timeouts from 42 to 31, a reduction of roughly
+a quarter of the total, whereas MCE raises them to 47. Timeout reduction is a
+real benefit---it means the agent spends fewer steps in retry loops---but it is
+not an accuracy benefit, and \S\ref{sec:discussion} explains why the two should
+not be conflated.
+
+\subsection{Statistical Significance}
+\label{sec:stats}
+
+We compute paired differences with 20{,}000 bootstrap resamples over
+\emph{scenarios} \cite{efron1979bootstrap}, which respects the fact that the
+three tasks within a scenario are not independent. Resampling at the task level
+would treat linked tasks as independent observations and produce intervals that
+are too narrow.
+
+\begin{table*}[t]
+  \centering
+  \caption{Paired differences with 95\% bootstrap confidence intervals. The single
+  interval that excludes zero is marked $\star$.}
+  \label{tab:ci}
+  \begin{tabular}{@{}llcc@{}}
+    \toprule
+    Split & Comparison & $\Delta$TGC [95\% CI] & $\Delta$SGC [95\% CI] \\
+    \midrule
+    normal    & ACE $-$ Base & $+0.0$ [$-9.3,+9.3$]   & $+8.0$ [$-8.0,+24.0$] \\
+    normal    & MCE $-$ Base & $+2.7$ [$-10.7,+14.7$] & $+0.0$ [$-12.0,+12.0$] \\
+    challenge & ACE $-$ Base & $+4.0$ [$-2.7,+13.3$]  & $+4.0$ [$0.0,+12.0$] \\
+    challenge & MCE $-$ Base & $-2.7$ [$-8.0,+2.7$]   & $-4.0$ [$-12.0,0.0$] \\
+    combined  & ACE $-$ Base & $+2.0$ [$-4.0,+8.7$]   & $+6.0$ [$-2.0,+14.0$] \\
+    combined  & MCE $-$ Base & $+0.0$ [$-6.7,+6.7$]   & $-2.0$ [$-10.0,+4.0$] \\
+    combined  & ACE $-$ MCE  & $+2.0$ [$-6.0,+10.7$]  & $+8.0^\star$ [$+2.0,+16.0$] \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+Table~\ref{tab:ci} must be read conservatively, and we state the reading
+explicitly rather than leaving it to the reader.
+
+Of the fourteen intervals reported, exactly one excludes zero: ACE over MCE on
+combined SGC. Every comparison against the baseline, including ACE's, crosses
+zero. The pooled task-level gain of ACE over the baseline is $+2.0$ pp with an
+interval of roughly $\pm6$ pp, which is not distinguishable from sampling
+variation at this sample size.
+
+Even the single significant interval should be treated as exploratory. Its lower
+bound sits at $+2.0$ pp, so it excludes zero by a narrow margin, and with
+fourteen tests at $\alpha=0.05$ roughly $0.7$ false positives are expected by
+chance alone. A correction for multiple comparisons would widen the interval
+across zero. We therefore report it as a directional signal consistent with the
+mechanism, not as an established effect.
+
+The consequence for interpretation is direct: \textbf{we do not claim that ACE
+significantly improves on the baseline on AppWorld.} What the data supports is a
+pattern---ACE improves scenario consistency and reduces timeouts, MCE does the
+opposite on the difficult split---that is consistent across three independent
+measures and with the mechanism proposed in \S\ref{sec:discussion}. Consistency
+of direction across measures is weaker evidence than a confidence interval that
+excludes zero, and we present it as such. The statistical weight of this paper
+rests on FiNER, where the effects are an order of magnitude larger relative to
+their uncertainty.
+
+\subsection{Ablation Study}
+\label{sec:ablation}
+
+The main comparison shows that the two philosophies behave differently. It does
+not show \emph{why}, because ACE and MCE differ along several dimensions at once:
+knowledge granularity, update rule, and the presence or absence of a meta-level
+optimiser. We therefore run three ablations on FiNER, each disabling exactly one
+component of a complete system.
+
+\begin{table}[t]
+  \centering
+  \caption{Ablation results on FiNER (100 test items). Differences are paired
+  against the corresponding complete system. $^\dagger$Supplementary score: two
+  items had no original answer and were completed by a post-test fallback (see
+  text); the original complete score is undefined and logically bounded to
+  $[66,68]$.}
+  \label{tab:ablation}
+  \small
+  \begin{tabular}{@{}llccc@{}}
+    \toprule
+    System & Condition & Val & Test & $\Delta$ [95\% CI] \\
+    \midrule
+    ---            & Baseline        & 55.0 & 34.0 & --- \\
+    \midrule
+    \multirow{3}{*}{ACE} & Complete   & 80.0 & 60.0 & reference \\
+                   & No reflection   & 75.0 & 66.0$^\dagger$ & $+6.0$ [$-2.0,+14.0$] \\
+                   & Whole rewrite   & 80.0 & 57.0 & $-3.0$ [$-12.0,+5.0$] \\
+    \midrule
+    \multirow{2}{*}{MCE} & Complete   & 90.0 & 58.0 & reference \\
+                   & Fixed skill     & 90.0 & 58.0 & $0.0$ (identical) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Ablation 1: removing the Reflector.}
+In \texttt{ace\_no\_reflection} the pipeline is cut to two roles: the curator
+reads the solver's failure trajectory and the gold answer directly and writes
+rules without an intervening reflection stage.
+
+\emph{How the 66.0 was obtained.} This score requires a disclosure before it can
+be interpreted. On two of the 100 test items the solver, conditioned on the
+no-reflection playbook, generated repetitive output until the token limit and
+returned no parseable answer, so the original run has 98 scored items and no
+complete score. The 98 scored items contain 66 correct answers; since each
+missing item scores either 0 or 1, the original complete score is bounded to
+$[66,68]$ but is not itself defined. \emph{After} the test results had been
+inspected, each of the two items was re-run once with a short answer-first
+instruction and scored by the unmodified FiNER scorer. Both answers were wrong,
+which yields the supplementary score of 66/100 reported in
+Table~\ref{tab:ablation}. Because this fallback was designed after seeing test
+outcomes, it is a post-test revision, and we report 66.0 as a supplementary
+figure rather than as an original result. Its practical effect on the reading is
+nil: every value in $[66,68]$ lies above the complete system's 60.0, so the
+direction of the comparison does not depend on the fallback. The paired interval
+below is computed on the supplementary view. The pre-registered re-evaluation of
+\S\ref{sec:rv-earlier} later repeated both non-terminating items exactly and,
+scoring them zero as its plan requires, reproduced 66.0 without any fallback.
+
+Against the complete system, accuracy \emph{rises} from 60.0 to 66.0 (+6.0 pp),
+an interval of $[-2.0,+14.0]$ that crosses zero (Figure~\ref{fig:finer}b).
+
+We report this as a negative result for the Reflector. The point estimate
+favours removing it, and while the interval does not exclude a null effect, it
+equally does not provide any evidence that reflection helps. Three further
+observations sharpen the reading. First, the two non-terminating outputs are
+offered as evidence that reflection protects output stability. Both items are
+already counted as wrong in the 66.0, so the advantage survives them; and two
+occurrences in one hundred cannot support a rate claim, since the interval
+around a 2\% rate at $n=100$ spans roughly $[0.2\%,7\%]$. Second, the condition is not a pure
+removal of abstraction: without the reflector the curator receives the gold
+answer directly, so it performs supervised rule extraction rather than inductive
+summarisation. The comparison therefore conflates ``no reflection'' with
+``direct supervision'', and any advantage of the latter cannot be attributed to
+the absence of reflection as such. Third, the artefact sizes expose a volume
+confound. The no-reflection playbook is 11{,}968 bytes, occupying 99.7\% of the
+cap, against 91\% for the complete system; without an abstraction stage the
+curator restates each training item more nearly verbatim and thereby injects
+more knowledge. Part of the six-point advantage may therefore be knowledge
+volume rather than the role change, and no arm in this study separates the two.
+
+\paragraph{Ablation 2: whole rewrite instead of incremental merge.}
+In \texttt{ace\_rewrite} the curator keeps its reflection stage but replaces the
+incremental \texttt{add}/\texttt{update}/\texttt{remove} merge with a full
+rewrite of the playbook on each batch. Accuracy falls from 60.0 to 57.0
+($-3.0$ pp, $[-12.0,+5.0]$).
+
+The artefacts make the mechanism visible, and this is the one ablation whose
+primary evidence is not a score. The complete playbook holds seven long rules in
+10{,}882 bytes. The whole-rewrite playbook holds a \emph{single} merged rule in
+1{,}251 bytes. A rewrite condition must restate the entire playbook within one
+response, so each batch can only preserve what fits; after repeated restatements
+the retained text is one bullet carrying the union of what survived. The
+collapse is therefore measured rather than inferred: a change to the update rule
+alone reduces the retained knowledge by 88.5\%, which is precisely the failure
+mode ACE proposes the delta interface to prevent.
+
+The score consequence on the official test split is small---3 pp, with an
+interval that crosses zero---and that asymmetry looked informative: losing
+88.5\% of the knowledge base cost about three points, which suggested a highly
+redundant playbook. The second held-out set of \S\ref{sec:rv-results} revises
+that reading. On its 187 items the whole-rewrite artefact loses 9.6 points
+($[-15.5,-3.7]$), and 7.3 points pooled over all 287 ($[-12.2,-2.4]$), so the
+collapse costs accuracy measurably once enough items are scored
+(\S\ref{sec:rv-earlier}). We report the artefact-level result as established and
+the score-level result as supported but exploratory, and return to the power
+problem below.
+
+\paragraph{Ablation 3: freezing the meta-level skill.}
+In \texttt{mce\_fixed\_skill} the meta-agent writes \texttt{SKILL.md} in round~1
+as usual, and round~2 reuses it instead of asking the meta-agent for a revision.
+Because the protocol runs two iterations, this ablation removes exactly one
+revision opportunity.
+
+On FiNER the two conditions are indistinguishable: both score 58.0, all 100 items
+have the same outcome, and the frozen artefacts carry the same digest. Selection
+does not produce this equality. Both arms selected their round-2 artefact (dev
+90.0), so it is the two round-2 candidates that coincide, and the frozen bundle
+of complete MCE contains a \texttt{SKILL.md} byte-identical to the round-1 skill
+that the ablation reuses. Round~1 is identical in both arms by construction,
+since the same prompts under deterministic decoding produce the same skill and
+the same rule base; with the round-2 skill also unchanged, the inner stage of
+round~2 received the same inputs in both arms and wrote the same rule base. The
+meta-agent, in other words, returned its round-1 skill.
+
+AppWorld shows the same in the complete MCE arm alone, where no fixed-skill arm
+was run. There the meta-agent received the round-1 history and rule base and
+returned a round-2 \texttt{SKILL.md} byte-identical to its round-1 output
+(3{,}100 bytes each). The round-2 rule base did change---the inner stage rewrote
+it under the unchanged skill, and dev TGC fell from 50.0 to 43.3, so it was not
+selected---but no part of that change came from the meta level.
+
+We therefore draw a deliberately narrow conclusion: \textbf{in the single
+revision opportunity this protocol provides, the meta-agent returned its round-1
+skill unchanged on both benchmarks.} This is a
+statement about one two-iteration run on one model with one seed. It is not a
+finding that meta-level evolution cannot operate at 14B, since a longer horizon
+could produce revisions that two iterations have no room to reveal. What it does
+settle is how the MCE arm of this paper should be read: as a single skill-guided
+global rewrite, as described in \S\ref{sec:mce}.
+
+\paragraph{Scope and power.}
+Two limitations bound what these ablations can support, and we state them rather
+than leaving them implicit.
+
+\emph{All three conditions were run on FiNER only.} FiNER is single-turn
+classification, which by design measures knowledge injection rather than
+transfer. The transfer mechanism proposed in \S\ref{sec:discussion}---that
+abstracted procedural rules survive to unseen applications while
+application-indexed rules do not---is therefore \emph{not tested} by any
+ablation here. The AppWorld ablations were not run for cost reasons: the
+three-arm AppWorld study consumed 15{,}587 generations and 148.5 million tokens
+in total, and each additional arm---one training pass plus a 150-task
+evaluation---adds roughly a third of that again. For the fixed-skill condition
+the cost argument is unnecessary: because complete MCE's round-2 skill on
+AppWorld is byte-identical to its round-1 skill, a fixed-skill arm would receive
+exactly the same inputs at every step and, under deterministic decoding,
+reproduce complete MCE. For the other two conditions the gap is real.
+
+\emph{The FiNER ablations are underpowered.} With one hundred items and a
+baseline near 60\%, the standard error of a difference is roughly seven
+percentage points. Detecting a 6 pp effect with 80\% power would require about
+1{,}000 items per arm, and detecting a 3 pp effect about 4{,}000. Both intervals
+reported above are therefore wider than the effects they measure, and the null
+results---particularly the whole-rewrite condition---should not be read as
+evidence that the effect is absent. The 187-item extension of
+\S\ref{sec:rv-results} bears this out: pooled over 287 items, the whole-rewrite
+loss becomes distinguishable from zero.
+
+
+\subsection{Cost}
+
+\begin{table}[t]
+  \centering
+  \caption{Stage-1 token cost on AppWorld (training and dev selection).}
+  \label{tab:cost}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    Method & Tokens & $\times$ baseline \\
+    \midrule
+    Baseline & 4.15 M  & $1.0$ \\
+    ACE      & 11.30 M & $2.7$ \\
+    MCE      & 19.05 M & $4.6$ \\
+    RV-ACE   & 15.09 M & $3.6$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The cost column reframes the comparison (Table~\ref{tab:cost}). ACE spends
+$2.7\times$ the baseline to gain scenario consistency and cut timeouts by a
+quarter; MCE spends $4.6\times$ to gain nothing at the task level and to lose
+scenario consistency. On a cost-normalised basis the gap between the two methods
+is considerably wider than the raw accuracy gap suggests, because MCE's extra
+spend is concentrated in the meta-level optimiser, which is the component whose
+output does not transfer. RV-ACE's replays add a third to ACE's stage-1 cost
+(\S\ref{sec:rv-results}).
+
+The FiNER costs run in the opposite direction in wall-clock terms---ACE took 43
+minutes against MCE's 17---because ACE's per-task reflection is more expensive
+than MCE's batched rewrite. That ACE recovers the cost on AppWorld by a factor of
+1.7 in tokens is a consequence of MCE's meta-level stage repeating per iteration;
+the two benchmarks should not be assumed to have the same cost ordering.

@@ -1,0 +1,11 @@
+# LaTeX 编译产物（latexmk / pdflatex / bibtex）
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+comment.cut
+main.pdf

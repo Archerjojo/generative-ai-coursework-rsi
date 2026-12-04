@@ -1,0 +1,161 @@
+\section{Introduction}
+\label{sec:intro}
+
+Large language model (LLM) agents are usually deployed with a harness that is
+designed once and then frozen: a system prompt, a set of tools, and a fixed
+execution workflow. Such agents can be strong on the tasks their harness was
+tuned for, yet they do not improve from their own execution experience. Every
+failure mode that the designer did not anticipate---an API that returns no value,
+a paginated endpoint that must be drained with \texttt{while True}, a domain
+ontology whose labels differ by a single hedge word---persists across episodes.
+The agent repeats the same mistake because nothing in the system converts the
+mistake into knowledge.
+
+Recursive self-improvement (RSI) proposes a different arrangement
+\cite{zhang2025ace}. The model weights are held fixed; what evolves is the
+\emph{harness}. Each episode produces feedback, the feedback is distilled into an
+external knowledge artefact, and that artefact conditions the next episode. This
+arrangement is attractive for three practical reasons. No fine-tuning
+infrastructure is required, so a fourteen-billion-parameter model can be improved
+on a single machine. The evolved artefact is plain text, so it is readable and
+auditable in a way that a weight update is not. And every version can be
+snapshotted, diffed and rolled back, which turns the improvement process itself
+into an object that can be studied.
+
+\paragraph{The central design question}
+
+Accepting that knowledge should accumulate outside the weights does not settle
+\emph{what should accumulate}. Two philosophies are in tension, and they make
+opposite predictions about what happens when an agent meets a task distribution
+it has not seen.
+
+\begin{itemize}
+  \item \textbf{Atomic, incremental accumulation.} Each failure yields one small,
+        abstract rule, which is filed into a dedicated section of a growing
+        playbook. Earlier entries survive unless explicitly contradicted, so
+        knowledge grows by accretion and is never rewritten as a whole. This is
+        the ACE design \cite{zhang2025ace}.
+  \item \textbf{Global, meta-level rewriting.} An outer optimiser edits the
+        context-engineering prompt itself, while an inner stage traverses the
+        entire training set and rewrites the rule base in full. Because each pass
+        sees all the data at once, the artefact can be internally consistent; but
+        because it is rewritten, whatever it said before is gone. This is the
+        design we refer to as MCE.
+\end{itemize}
+
+ACE's position is that global rewriting is actively harmful. Its analysis names
+two failure modes: \emph{brevity bias}, in which iterative rewriting strips the
+domain detail that made an entry useful, and \emph{context collapse}, in which
+successive rewrites erode accumulated knowledge until the artefact is both small
+and generic. If that analysis is right, the two philosophies should diverge
+precisely on \emph{transfer}: an abstracted rule that describes a procedure
+should still apply in an application that was never seen during learning, while a
+globally rewritten artefact organised around the applications it saw should not.
+
+Testing that prediction requires a benchmark pair that separates knowledge
+injection from knowledge transfer. A single benchmark cannot do it: a large gain
+on an in-distribution test set is consistent with both philosophies, since both
+happen to put relevant words in the context window.
+
+\paragraph{Closing the loop}
+
+Both philosophies share a gap. The feedback loop that RSI describes runs from
+execution through feedback analysis and strategy revision to \emph{verification
+of the effect}, and neither method verifies anything at the level of a single
+update. ACE keeps every rule its curator writes; MCE keeps every rewrite its
+inner stage produces; both check only an end-of-epoch dev score. Our own
+artefacts show what slips through: a FiNER playbook that quotes instance values
+from individual training items, an AppWorld playbook in which no rule was ever
+scored against an outcome, and a whole-rewrite ablation showing that most of a
+playbook's bytes can be removed at small cost.
+
+We therefore propose \emph{RV-ACE}, which keeps ACE's roles and prompts but
+commits an update only after deterministic replays on training items show that
+it repairs the item that produced it, does not break items already solved, and
+does not copy the item's text. Greedy decoding makes this attribution exact:
+the replays before and after an update differ only in the update. Because a
+method that its own authors evaluate after seeing results invites selective
+reporting, we fixed RV-ACE's parameters, hypotheses and analysis in a plan
+committed before the first run, and report its outcome as that plan prescribes.
+
+\paragraph{Our setup}
+
+We compare four systems under a single frozen model. The \emph{baseline}
+conditions on an empty knowledge base and uses the benchmark's official prompt.
+\emph{ACE} evolves a playbook through solver, reflector and curator roles.
+\emph{MCE} runs a two-level loop in which an inner stage rewrites the rule base
+and an outer meta-agent edits the prompt governing that rewriting. \emph{RV-ACE}
+is ACE with a replay-verification gate on every update.
+
+Three controls make the comparison interpretable. All systems run the same
+Qwen3-14B \cite{yang2025qwen3} in BF16 with greedy decoding and thinking mode
+disabled, which removes sampling variance as an explanation for any observed
+difference. All systems operate under a hard 12{,}000-byte cap on the external
+knowledge base, so that no method can buy accuracy with context length rather
+than with better organisation. And learning is confined to training splits, with
+version selection on a dev split and a single evaluation on the test split after
+the artefact is frozen.
+
+\paragraph{Contributions}
+
+\begin{enumerate}
+  \item A \textbf{reproducible harness-evolution setup} for a frozen 14B model
+        under greedy decoding and an explicit knowledge-budget cap, in which the
+        only variable across systems is the harness (\S\ref{sec:method}).
+  \item A \textbf{two-benchmark evaluation design} that pairs a single-turn,
+        strongly domain-specific classification task (FiNER
+        \cite{loukas2022finer}) with a multi-turn agentic environment (AppWorld
+        \cite{trivedi2024appworld}), allowing gains from knowledge injection to be
+        separated from gains from knowledge transfer
+        (\S\ref{sec:experiments}).
+  \item A \textbf{leakage-controlled protocol} with a freeze gate, in which every
+        reported test number is traceable to one specific knowledge version
+        (\S\ref{sec:protocol}).
+  \item An \textbf{honest statistical account} using paired per-item transitions
+        and 20{,}000-resample bootstrap confidence intervals, which shows that two
+        methods with similar headline numbers behave very differently, and which
+        deliberately declines to claim significance the data does not support
+        (\S\ref{sec:stats}).
+  \item A \textbf{mechanistic explanation} for why abstracted procedural rules
+        transfer to unseen applications while application-indexed rules do not,
+        supported by a stress split of long-horizon scenarios
+        (\S\ref{sec:discussion}).
+  \item \textbf{RV-ACE}, a replay-verified variant of ACE that commits an update
+        only after deterministic replays on training items confirm it
+        (\S\ref{sec:rvace}), together with a \textbf{pre-registered test}
+        against ACE and a matched-rate random-admission control on a second,
+        187-item FiNER held-out set and on AppWorld (\S\ref{sec:rv-results}).
+        The registered hypotheses are not supported: RV-ACE halves the playbook
+        and removes copied instance values, but its accuracy is
+        indistinguishable from ACE's. The second held-out set also turns the
+        earlier whole-rewrite ablation into a measurable loss.
+\end{enumerate}
+
+\paragraph{A note on benchmark choice}
+
+The methods are evaluated on FiNER and AppWorld rather than on the
+function-level code-generation benchmarks (MBPP \cite{austin2021mbpp},
+HumanEval \cite{chen2021humaneval}) that are conventional for harness-evolution
+studies. The reason is that this paper is not about code generation; it is about
+whether accumulated knowledge transfers, and the two benchmark families expose
+that question very differently.
+
+On MBPP and HumanEval the environment's only feedback is whether a set of unit
+assertions passes. Such feedback is objective and cheap, which makes those
+benchmarks ideal for measuring per-episode refinement: a solver that reads a
+failing assertion can try a different implementation. But precisely because the
+signal is so dense and so local, the improvement loop collapses onto the single
+task in front of it. A playbook of accumulated rules has little room to matter,
+and the ceiling is reached by iteration rather than by accumulation. Harness
+evolution of the kind studied here would be hard to distinguish from ordinary
+retry-until-pass behaviour.
+
+FiNER and AppWorld isolate the two effects this study needs. FiNER is a
+single-turn decision over a fixed label space, where the only way to improve is
+to inject domain vocabulary that the model does not reliably possess; it measures
+knowledge injection in near-isolation. AppWorld is a multi-turn environment in
+which the agent must write code against application APIs it has never called, and
+its test split is deliberately divided into a normal half resembling training and
+a challenge half containing unseen applications; it measures whether procedure
+acquired on a few applications transfers. Together the pair allows the prediction
+in \S\ref{sec:intro} to be tested rather than merely illustrated.

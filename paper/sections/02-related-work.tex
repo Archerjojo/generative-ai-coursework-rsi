@@ -1,0 +1,104 @@
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Self-Improvement from Feedback}
+
+Self-Refine \cite{madaan2023selfrefine} has a model critique and revise its own
+output, typically within a single episode. Reflexion \cite{shinn2023reflexion}
+adds episodic memory: verbal self-reflection is stored and reused on subsequent
+attempts at the same task. Self-Debug \cite{chen2024selfdebug} grounds the
+critique in execution---the model explains a failing program to itself and
+repairs it---which is the most direct instance of feedback-driven improvement in
+the code domain.
+
+These methods improve a single attempt at a single problem. The knowledge they
+produce is either discarded when the episode ends (Self-Refine, Self-Debug) or
+attached to one task instance (Reflexion's episodic buffer). None of them is
+designed for knowledge that must generalise across a task suite, which is the
+regime we study.
+
+\subsection{What Evolves: Skills, Prompts and Context}
+
+\paragraph{Skills and workflows}
+
+Agent Workflow Memory \cite{wang2024awm} is the closest prior work to the
+workflow-level variant of harness evolution. It induces reusable workflows from
+successful trajectories, either online from a training stream or offline from
+supplied experience, and then conditions a solver on the induced set. Voyager
+\cite{wang2023voyager} builds an open-ended skill library in an embodied setting,
+adding executable skills verified by the environment so that later behaviour can
+compose earlier ones.
+
+Both accumulate rather than rewrite, and both demonstrate transfer within an
+environment. Our setting differs in that the knowledge unit is not an executable
+skill but a natural-language rule, and in that we measure transfer across
+\emph{applications} that were entirely absent from the training split. Voyager's
+practice of admitting a skill only after the environment confirms it is the
+closest precedent for RV-ACE; RV-ACE applies the same principle to
+natural-language rules, which cannot be executed on their own, by replaying the
+task they are meant to improve.
+
+\paragraph{Prompts and instructions}
+
+OPRO \cite{yang2023opro} treats the instruction as an optimisation variable: an
+optimiser proposes new instructions conditioned on the history of previously
+scored instructions, and the best-scoring candidate is retained. APE
+\cite{zhou2022ape} instead performs a single non-iterative pass, inducing
+candidate instructions from input/output demonstrations and retaining the best
+one by measurement.
+
+Both operate on a single global instruction rather than a partitioned,
+accreting knowledge base, and both optimise against the same fixed objective
+throughout. They establish that search over natural-language artefacts is
+workable with a frozen model; they do not address what happens when the artefact
+must hold many heterogeneous lessons at once, which is where organisation starts
+to matter. Both also select by measurement, but over whole candidate
+instructions; RV-ACE measures each incremental edit to a shared artefact, on the
+training items that edit could affect.
+
+\paragraph{Context and memory}
+
+ACE \cite{zhang2025ace} formalises the playbook: a reflector reads execution
+traces, a curator folds the resulting lessons into a structured, itemised
+playbook that the solver reads before every task. The paper identifies brevity
+bias and context collapse as the characteristic failure modes of naive context
+evolution, and proposes incremental delta updates as the remedy.
+
+A separate line of work treats the context window as a managed memory hierarchy.
+MemGPT \cite{packer2023memgpt} pages information between a small active context
+and a larger external store, so that the agent decides what to keep resident.
+That framing is complementary to ours: we fix the budget and study what deserves
+to occupy it, whereas memory-management work fixes the content and studies how to
+move it around.
+
+MCE, our second method, is best understood as an instance of the global-rewriting
+philosophy that ACE argues against. Constructing it deliberately, rather than
+choosing an unrelated baseline, makes our comparison a test of ACE's central claim
+rather than a comparison of two systems that differ in many ways at once.
+
+\paragraph{Reasoning scaffolds}
+
+Chain-of-thought prompting \cite{wei2022cot} showed that asking a model to
+externalise intermediate steps improves multi-step accuracy, and ReAct
+\cite{yao2023react} interleaves reasoning with environment actions. Both are
+prompt-level interventions that apply uniformly to every task. The methods
+studied here can be seen as making such scaffolding \emph{task-specific and
+accumulated}: rather than a single fixed reasoning template, the harness carries
+a growing set of rules extracted from past failures.
+
+\subsection{Benchmarks}
+
+FiNER \cite{loukas2022finer} requires each entity span in a financial sentence to
+be mapped to the most specific US GAAP XBRL tag, a single-turn decision that
+depends on precise domain vocabulary rather than on multi-step control. AppWorld
+\cite{trivedi2024appworld} exposes nine everyday applications through a Python
+REPL and requires an agent to write code that issues API calls to satisfy
+multi-step, cross-application instructions; scenarios are linked tasks, so a
+scenario succeeds only if all of its tasks do.
+
+The two benchmarks differ along the axis this study needs. FiNER has a fixed
+answer space and no interaction, so accumulated knowledge can only help by
+sharpening the decision boundary. AppWorld has an open-ended action space and
+long trajectories, so accumulated knowledge can help by shortening the search---
+or hurt by occupying budget with irrelevant specifics. The second possibility is
+what makes AppWorld diagnostic for the comparison in \S\ref{sec:intro}.

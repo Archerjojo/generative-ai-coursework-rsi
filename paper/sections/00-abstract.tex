@@ -1,0 +1,19 @@
+LLM agents usually run with hand-crafted prompts and fixed pipelines, so they do
+not improve from experience. Recursive self-improvement (RSI) instead holds the
+model fixed and evolves the surrounding \emph{harness} from measured feedback. We
+ask what should accumulate, and whether it must be verified first. On a frozen
+Qwen3-14B under greedy decoding and a 12{,}000-byte knowledge cap, we compare
+Agentic Context Engineering (ACE), which accretes atomic rules, with Meta-level
+Context Engineering (MCE), which rewrites its rule base globally, on financial
+entity tagging (FiNER) and a multi-turn agentic environment (AppWorld). Both
+raise FiNER test accuracy by at least 24 points over a no-learning baseline; on
+AppWorld only ACE improves scenarios with unseen applications and cuts timeout
+loops by a quarter, a pattern we trace to transferable procedure, though the
+pooled gain is within noise. We then propose RV-ACE, which commits an update only
+after deterministic replays show that it repairs its source item without breaking
+others, and test it under a pre-registered plan with a matched-rate random
+control and a second held-out set. RV-ACE halves the playbook, but its gains over
+ACE ($+1.0$ points, 95\% CI $[-3.8,+5.9]$) and over random admission ($+2.4$,
+$[-1.7,+6.6]$) are indistinguishable from zero; on AppWorld it ties ACE. On the
+second set, rewriting the whole playbook costs 7.3 points ($[-12.2,-2.4]$) while
+dropping ACE's reflector does not.
