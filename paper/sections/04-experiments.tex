@@ -7,7 +7,7 @@
 sentence and a target entity span, select the most specific US GAAP tag.
 Scoring is exact match over 100 test items, with no partial credit. Because
 there is no interaction, accumulated knowledge can improve this task only by
-sharpening the decision boundary.
+sharpening the decision boundary. Table~\ref{tab:finer-split} lists its splits.
 
 \begin{table}[t]
   \centering
@@ -27,21 +27,22 @@ sharpening the decision boundary.
 \paragraph{AppWorld} The second benchmark is a multi-turn environment of nine applications (Venmo,
 Spotify, Phone, Gmail, \dots) exposed through a Python REPL. Each scenario
 comprises three linked tasks, and a scenario counts as solved only if all three
-are. The split structure is given in Table~\ref{tab:appworld-split}.
+are. Table~\ref{tab:appworld-split} gives its split structure.
 
 \begin{table}[t]
   \centering
-  \caption{AppWorld split sizes. ``Used'' is the subset completed in this study;
-  ``Official'' is the full benchmark.}
+  \caption{AppWorld splits. Sizes are scenarios, with linked tasks in parentheses;
+  each pool is a subset of the official one (30, 19, 56 and 139 scenarios for
+  train, dev, normal and challenge).}
   \label{tab:appworld-split}
-  \begin{tabular}{@{}lrrl@{}}
+  \begin{tabular}{@{}lrl@{}}
     \toprule
-    Split & Used & Official & Role \\
+    Split & Size used & Role \\
     \midrule
-    Train           & 4 sc. (12 t.)   & 30 sc. (90 t.)   & learning only \\
-    Dev             & 10 sc. (30 t.)  & 19 sc. (57 t.)   & strict-best selection \\
-    test\_normal    & 25 sc. (75 t.)  & 56 sc. (168 t.)  & post-freeze test \\
-    test\_challenge & 25 sc. (75 t.)  & 139 sc. (417 t.) & post-freeze test \\
+    train           & 4 sc.\ (12 t.)  & learning only \\
+    dev             & 10 sc.\ (30 t.) & strict-best selection \\
+    test\_normal    & 25 sc.\ (75 t.) & post-freeze test \\
+    test\_challenge & 25 sc.\ (75 t.) & post-freeze test \\
     \bottomrule
   \end{tabular}
 \end{table}

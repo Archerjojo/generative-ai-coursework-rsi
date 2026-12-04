@@ -14,6 +14,10 @@
 \AtBeginDocument{%
   \providecommand\BibTeX{{Bib\TeX}}}
 
+%% 两栏 9pt 的正文行宽很窄，长 \texttt{} 和长公式容易越界。
+%% 给断行留一点弹性，比逐处改写更能消除 overfull box；仍然逐页检查。
+\setlength{\emergencystretch}{2em}
+
 %% ---------- 宏包 ----------
 \usepackage{booktabs}   % 三线表
 \usepackage{graphicx}
@@ -41,7 +45,6 @@
 }
 
 %% ---------- 元数据 ----------
-%% TODO: 填写真实标题。建议体现"冻结模型 + 演化 harness"这一核心设定。
 %% 标题已加入本文提出的改进方法 RV-ACE；它的预登记检验结果为不显著，标题不作效果性断言。
 \title{Feedback-Driven Harness Evolution:\\ ACE, Meta-Level Context Engineering and a Pre-Registered Test of Replay Verification on FiNER and AppWorld}
 
@@ -66,12 +69,10 @@
 \begin{document}
 
 \begin{abstract}
-%% TODO: 摘要控制在 150--200 词。
-%% 需覆盖：问题（智能体难以从经验中持续改进）→ 方法（冻结模型、演进外部知识）
-%% → 实验（Qwen3-14B，FiNER + AppWorld，Baseline/ACE/MCE + 本文改进方法 RV-ACE）
-%% → 关键结论（FiNER 上 +26pp/+24pp 显著；AppWorld 上 ACE 在 SGC 与超时率上占优；
-%%   RV-ACE 的预登记假设 H1/H2 不成立、H3 部分成立；如实说明 AppWorld 合并 TGC
-%%   提升未达统计显著）→ 意义。
+%% 单段，约 220 词：问题（智能体不会从经验中改进）→ 设定（冻结模型、演进外部知识）
+%% → 实验（Qwen3-14B，FiNER + AppWorld，Baseline/ACE/MCE + RV-ACE）
+%% → 结论（FiNER 上 +26pp/+24pp 显著；AppWorld 上 ACE 在 SGC 与超时率上占优；
+%%   H1/H2 不成立；整本重写在第二个留出集上有可测的损失）。
 \input{sections/00-abstract}
 \end{abstract}
 

@@ -22,7 +22,7 @@ auditable in a way that a weight update is not. And every version can be
 snapshotted, diffed and rolled back, which turns the improvement process itself
 into an object that can be studied.
 
-\subsection{The Central Design Question}
+\paragraph{The central design question}
 
 Accepting that knowledge should accumulate outside the weights does not settle
 \emph{what should accumulate}. Two philosophies are in tension, and they make
@@ -57,7 +57,7 @@ injection from knowledge transfer. A single benchmark cannot do it: a large gain
 on an in-distribution test set is consistent with both philosophies, since both
 happen to put relevant words in the context window.
 
-\subsection{Closing the Loop}
+\paragraph{Closing the loop}
 
 Both philosophies share a gap. The feedback loop that RSI describes runs from
 execution through feedback analysis and strategy revision to \emph{verification
@@ -78,7 +78,7 @@ method that its own authors evaluate after seeing results invites selective
 reporting, we fixed RV-ACE's parameters, hypotheses and analysis in a plan
 committed before the first run, and report its outcome as that plan prescribes.
 
-\subsection{Our Setup}
+\paragraph{Our setup}
 
 We compare four systems under a single frozen model. The \emph{baseline}
 conditions on an empty knowledge base and uses the benchmark's official prompt.
@@ -96,7 +96,7 @@ than with better organisation. And learning is confined to training splits, with
 version selection on a dev split and a single evaluation on the test split after
 the artefact is frozen.
 
-\subsection{Contributions}
+\paragraph{Contributions}
 
 \begin{enumerate}
   \item A \textbf{reproducible harness-evolution setup} for a frozen 14B model
@@ -131,7 +131,7 @@ the artefact is frozen.
         earlier whole-rewrite ablation into a measurable loss.
 \end{enumerate}
 
-\subsection{A Note on Benchmark Choice}
+\paragraph{A note on benchmark choice}
 
 The methods are evaluated on FiNER and AppWorld rather than on the
 function-level code-generation benchmarks (MBPP \cite{austin2021mbpp},

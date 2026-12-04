@@ -1,14 +1,16 @@
 \section{Discussion}
 \label{sec:discussion}
 
-\subsection{Abstraction in Degree, Not in Kind}
+\subsection{Reading the Results}
+
+\paragraph{Abstraction in degree, not in kind}
 
 The challenge split is where the two philosophies diverge, and the divergence has
 a mechanical explanation rather than a statistical one. That explanation is
 available directly from the frozen artefacts, so we state it in counts rather
 than in adjectives.
 
-\paragraph{What ACE actually retained.}
+\emph{What ACE actually retained.}
 ACE's AppWorld playbook holds eighteen rules in 5{,}605 bytes. We classified
 each rule by whether it names a specific application or a specific API method:
 fourteen do. The playbook is therefore \emph{not} a set of application-free
@@ -22,7 +24,7 @@ file rule names \texttt{show\_file} but instructs it to ``verify the format of
 the \texttt{content} field \ldots before attempting to parse it''. ACE produces
 application-named rules with a procedure embedded inside them.
 
-\paragraph{What MCE retained instead.}
+\emph{What MCE retained instead.}
 MCE's artefact is organised the other way round, and its explicit structure makes
 the measurement exact. Its \texttt{rules.md} is divided into four sections whose
 byte shares are 38.2\% Venmo, 18.1\% Phone, 18.2\% File System and 24.5\% a
@@ -40,7 +42,7 @@ procedural content still applies, and its application-named content is inert
 without being actively misleading. MCE's playbook has almost no such content, so
 on an unseen application nearly all of its bytes are at best useless.
 
-\paragraph{Displacement, quantified.}
+\emph{Displacement, quantified.}
 The share matters because the artefact occupies a fixed context budget. A rule
 about a Venmo endpoint consumes bytes that could have carried a general rule
 about guarding return values, and for MCE three-quarters of those bytes are
@@ -62,17 +64,16 @@ rather than transfer, so no condition in this paper directly manipulates the
 abstraction level of the induced rules and observes the effect on the challenge
 split. The account above is therefore constrained by the aggregate data---it must
 fit both the challenge-split gain and the timeout reduction---but it is not
-tested directly. \S\ref{sec:ablation-scale} states what would be required to test
+tested directly. The evidence grading below states what would be required to test
 it.
 
-\subsection{What the Ablations Establish}
-\label{sec:ablation-scale}
+\paragraph{What the ablations establish}
 
 The three ablations support different strengths of claim, and it is worth
 separating them because an artefact-level fact, a single observation and a point
 estimate with an interval are different kinds of evidence.
 
-\paragraph{Observed in this run, not generalisable: the meta-level loop made no
+\emph{Observed in this run, not generalisable: the meta-level loop made no
 effective revision.}
 On both benchmarks the meta-agent's round-2 \texttt{SKILL.md} is byte-identical
 to its round-1 output. On AppWorld the complete arm's two skills can be compared
@@ -83,7 +84,7 @@ cover a single revision opportunity. The defensible claim is that the meta-agent
 made no revision in this run. Whether the outer loop can operate at 14B over a
 longer horizon is untested here.
 
-\paragraph{Established at the artefact level, supported at the score level:
+\emph{Established at the artefact level, supported at the score level:
 incremental merge retains far more knowledge than whole rewrite.}
 The whole-rewrite playbook is 1{,}251 bytes against the complete system's
 10{,}882, so the collapse is a measured fact rather than an inference from a
@@ -94,7 +95,7 @@ interval of $[-12.0,+5.0]$; on the 187 items of the second held-out set it is
 (\S\ref{sec:rv-earlier}). The score-level claim is now supported, though still
 exploratory and uncorrected.
 
-\paragraph{Not supported: the Reflector is necessary.}
+\emph{Not supported: the Reflector is necessary.}
 The no-reflection condition \emph{improves} accuracy by 6 pp on its
 supplementary score, and by between 6 and 8 pp on any completion of its original
 run; on the second held-out set it is again ahead, by 3.7 pp, and by 4.5 pp
@@ -105,7 +106,7 @@ The Reflector's contribution is therefore unestablished in this study, and a
 reader should treat the role decomposition as a modelling choice that the
 evidence does not adjudicate.
 
-\subsection{The Reflector's Contribution Is Not Established}
+\paragraph{The reflector's contribution is not established}
 
 The no-reflection result deserves separate discussion because it is the one
 finding that runs against the paper's own framing, and the temptation to explain
@@ -155,7 +156,7 @@ of ACE, whose motivating failures---an API that silently returns nothing, a
 pagination loop that terminates early---are exactly the kind that are not
 self-explanatory.
 
-\subsection{Two Confounded Causes}
+\paragraph{Two confounded causes}
 
 We are careful about attribution, because the design does not support a
 single-cause explanation. MCE's failure on the challenge split has at least two
@@ -187,7 +188,9 @@ even given a stronger model. The first reading is a limitation of our setup; the
 second is a limitation of the family of methods. Our data are consistent with
 both.
 
-\subsection{Volatility Beneath a Flat Mean}
+\subsection{Measurement Cautions}
+
+\paragraph{Volatility beneath a flat mean}
 
 On the normal split ACE's TGC is exactly unchanged at 21/75, yet the paired
 analysis records $+5$ and $-5$: five tasks that previously failed now succeed, and
@@ -209,7 +212,7 @@ produced wrong answers, so the benefit is in \emph{efficiency}, not in
 budget is a real resource---but reporting it as an accuracy gain would be wrong,
 and the conflation is easy to make when both numbers improve in the same table.
 
-\subsection{Selection Is Not Free}
+\paragraph{Selection is not free}
 
 FiNER exhibits a dev/test inversion: the artefact with the highest dev score
 (MCE, 90\%) generalises worse than the one selected second (ACE, 80\% on dev,
@@ -240,7 +243,7 @@ test information leaks into selection, not that the selection is good. Leakage
 control and selection quality are separate problems, and solving the first does
 not solve the second.
 
-\subsection{What Replay Verification Did and Did Not Buy}
+\subsection{What Replay Verification Bought}
 \label{sec:rv-discussion}
 
 RV-ACE was built to close the one stage of the loop that ACE leaves open, and at

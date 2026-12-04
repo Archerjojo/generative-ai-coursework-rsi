@@ -17,7 +17,9 @@ attached to one task instance (Reflexion's episodic buffer). None of them is
 designed for knowledge that must generalise across a task suite, which is the
 regime we study.
 
-\subsection{Workflow and Skill Induction}
+\subsection{What Evolves: Skills, Prompts and Context}
+
+\paragraph{Skills and workflows}
 
 Agent Workflow Memory \cite{wang2024awm} is the closest prior work to the
 workflow-level variant of harness evolution. It induces reusable workflows from
@@ -36,7 +38,7 @@ closest precedent for RV-ACE; RV-ACE applies the same principle to
 natural-language rules, which cannot be executed on their own, by replaying the
 task they are meant to improve.
 
-\subsection{Prompt and Instruction Optimisation}
+\paragraph{Prompts and instructions}
 
 OPRO \cite{yang2023opro} treats the instruction as an optimisation variable: an
 optimiser proposes new instructions conditioned on the history of previously
@@ -54,7 +56,7 @@ to matter. Both also select by measurement, but over whole candidate
 instructions; RV-ACE measures each incremental edit to a shared artefact, on the
 training items that edit could affect.
 
-\subsection{Context Engineering and Memory}
+\paragraph{Context and memory}
 
 ACE \cite{zhang2025ace} formalises the playbook: a reflector reads execution
 traces, a curator folds the resulting lessons into a structured, itemised
@@ -74,7 +76,7 @@ philosophy that ACE argues against. Constructing it deliberately, rather than
 choosing an unrelated baseline, makes our comparison a test of ACE's central claim
 rather than a comparison of two systems that differ in many ways at once.
 
-\subsection{Reasoning Scaffolds}
+\paragraph{Reasoning scaffolds}
 
 Chain-of-thought prompting \cite{wei2022cot} showed that asking a model to
 externalise intermediate steps improves multi-step accuracy, and ReAct
